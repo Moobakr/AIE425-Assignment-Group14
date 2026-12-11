@@ -1,0 +1,27 @@
+{
+  "raw_rows": 1000209,
+  "invalid_rows_removed": 0,
+  "duplicate_rows_removed": 0,
+  "clean_rows": 1000209,
+  "seed": 425,
+  "n_users": 6040,
+  "n_items": 3706,
+  "train_full_rows": 800194,
+  "test_rows": 200015,
+  "test_rows_moved_back_to_train": 27,
+  "train_fit_rows": 640199,
+  "val_rows": 159995,
+  "val_rows_moved_back_to_train": 44,
+  "test_fraction_actual": 0.1999732056000296,
+  "val_fraction_of_train_actual": 0.19994526327365614,
+  "eligible_users": 4380,
+  "tercile_cutoffs": [
+    79.0,
+    171.0
+  ],
+  "targets_per_group": {
+    "low": 10,
+    "medium": 10,
+    "high": 10
+  }
+}
