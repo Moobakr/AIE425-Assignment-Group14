@@ -1,0 +1,43 @@
+Config from Track C: method=mcs, beta=20, k=40, K=15
+Global top-10 identical to Track C hand-off: True
+Strict predictions identical to Track C: True | global: True
+
+Average NP@10 (K=15): 0.073   min 0.0  max 0.4
+
+Lowest-5 NP@10 users:
+  user_id activity  n_train  cluster  cluster_size  np10  np40  mae_global  mae_strict  coverage_strict
+     557      low       46        1           349   0.0   0.0       0.470       0.571           91.667
+    1926     high      473       11           522   0.0   0.0       0.635       0.654          100.000
+    2660      low       37       12           462   0.0   0.0       0.648       0.728          100.000
+    2711      low       28        9           165   0.0   0.0       0.627       0.794          100.000
+    3106      low       56        0           507   0.0   0.0       0.796       1.098          100.000
+
+M7:
+                                    statistic  value
+   pearson_r(NP@10, MAE_strict - MAE_global) -0.302
+spearman_rho(NP@10, MAE_strict - MAE_global) -0.262
+        mean delta MAE, users with NP@10 = 0  0.069
+        mean delta MAE, users with NP@10 > 0 -0.001
+              number of users with NP@10 = 0 17.000
+   pearson_r(NP@40, MAE_strict - MAE_global) -0.334
+                pearson_r(NP@10, MAE_strict) -0.301
+
+M9:
+     variant  n_predicted  coverage_pct    mae   rmse  mae_common  rmse_common  avg_np10  online_similarity_comparisons  online_reduction_vs_global_pct  sim_seconds_online  pred_seconds
+     global         1239      100.0000 0.6912 0.8912      0.6882       0.8860    1.0000                         181170                          0.0000              0.0761        0.0686
+     strict         1223       98.7086 0.7067 0.9161      0.7067       0.9161    0.0733                          12657                         93.0137              0.0122        0.0148
+ relaxed_R5         1230       99.2736 0.7122 0.9211      0.7089       0.9157    0.5733                          12807                         92.9309              0.0159        0.0148
+relaxed_R10         1232       99.4350 0.7079 0.9172      0.7049       0.9124    1.0000                          12957                         92.8482              0.0154        0.0146
+relaxed_R20         1236       99.7579 0.6989 0.9049      0.6972       0.9005    1.0000                          13257                         92.6826              0.0160        0.0148
+R=5: users improved 11, worse 19, unchanged 0
+R=10: users improved 15, worse 15, unchanged 0
+R=20: users improved 16, worse 14, unchanged 0
+
+NP@10 by K:
+  K  avg_np10  min_np10  users_with_np10_zero  avg_candidates_kept_pct  avg_candidates_removed_pct  np10_ratio_to_random
+ 5     0.237       0.0                    11                   21.725                      78.275                 1.089
+10     0.090       0.0                    13                   10.474                      89.526                 0.859
+15     0.073       0.0                    17                    6.986                      93.014                 1.050
+20     0.047       0.0                    21                    5.602                      94.398                 0.833
+30     0.040       0.0                    22                    3.604                      96.396                 1.110
+50     0.033       0.0                    24                    2.167                      97.833                 1.538

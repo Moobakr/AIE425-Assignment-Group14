@@ -1,0 +1,24 @@
+{
+  "method": "mcs",
+  "beta": 20,
+  "k": 40,
+  "K": 15,
+  "K_list": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ],
+  "R_values": [
+    5,
+    10,
+    20
+  ],
+  "top": 10,
+  "repeats_for_timing": 3,
+  "global_top10_matches_trackC": true,
+  "strict_predictions_match_trackC": true,
+  "global_predictions_match_trackC": true
+}
