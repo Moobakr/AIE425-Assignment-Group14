@@ -1,0 +1,67 @@
+{
+  "T2_density_sparsity": {
+    "m_users": 6040,
+    "n_items": 3706,
+    "N_r_observed": 800194,
+    "possible_cells_m_x_n": 22384240,
+    "density_pct": 3.5748097768787326,
+    "sparsity_pct": 96.42519022312126,
+    "global_mean_rating": 3.5818663973986307
+  },
+  "T3_shape": "left-skewed (negatively skewed), single peak at 4 stars, no low-end spike",
+  "T4_top10pct_items": {
+    "n_items_in_top10pct": 371,
+    "share_of_ratings_pct": 44.41985318560249,
+    "min_ratings_to_be_in_top10pct": 588
+  },
+  "T5_rule": {
+    "mu_user_means": 3.7029637415507515,
+    "sigma_user_means": 0.4348846078585174,
+    "strict_below": 3.4855214376214927,
+    "generous_above": 3.9204060454800103
+  },
+  "T1_users_n_ratings": {
+    "count": 6040.0,
+    "mean": 132.48245033112582,
+    "std": 154.4443443312159,
+    "min": 10.0,
+    "25%": 35.0,
+    "50%": 76.0,
+    "75%": 166.0,
+    "max": 1872.0
+  },
+  "T1_items_n_ratings": {
+    "count": 3706.0,
+    "mean": 215.91851052347545,
+    "std": 307.07963922842237,
+    "min": 1.0,
+    "25%": 26.0,
+    "50%": 99.0,
+    "75%": 281.75,
+    "max": 2768.0
+  },
+  "Q1_1_user_mean_spread": {
+    "min": 1.0,
+    "max": 4.956521739130435,
+    "std": 0.4348846078585174,
+    "pct_users_mean_below_3": 6.026490066225165,
+    "pct_users_mean_above_4": 23.79139072847682,
+    "pct_ratings_4_or_5": 57.54217102352679
+  },
+  "T7_correlations": {
+    "pearson_n_vs_mean": -0.23888169890410962,
+    "pearson_log10n_vs_mean": -0.21536938344467846,
+    "spearman_n_vs_mean": -0.210379283539961
+  },
+  "T8": {
+    "reference_mean_median": 3.7382662004705707,
+    "tolerance": 0.02,
+    "users_in_pool": 237,
+    "pairs_checked_for_Q1_2": 10874
+  },
+  "Q1_3": {
+    "items_mean_5_with_<=2_ratings": 12,
+    "items_mean_~4.3_with_>=500_ratings": 24,
+    "median_SE_of_those_popular_items": 0.025839855063766383
+  }
+}

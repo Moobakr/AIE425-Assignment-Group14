@@ -1,0 +1,4 @@
+user_id,n_ratings,mean_rating,std_rating,rater_class,count_1_star,count_2_star,count_3_star,count_4_star,count_5_star,role
+1344,59,3.7457627118644066,0.5397180789183273,moderate,0,0,18,38,3,lowest std (consistent)
+3169,102,3.7549019607843137,1.47818300301022,moderate,14,10,13,15,50,highest std (polarised)
+1015,997,3.7382146439317956,0.9775175926796372,moderate,19,84,275,380,239,most active

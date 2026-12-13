@@ -37,18 +37,39 @@ count (cut-offs 79 and 171); 10 users drawn per group with the same seed. See `s
 ## Setup and running (Visual Studio Code, Python 3)
 ```
 pip install -r requirements.txt
-python utils/data_prep.py                                       # shared split (already generated)
-python section1_statistical_analysis/part2_corating_similarity.py   # Track B, Section 1 Part 2
+python utils/data_prep.py                                            # shared split (already generated)
+python section1_statistical_analysis/rating_stats.py                 # Track A, Section 1 Part 1
+python section1_statistical_analysis/part2_corating_similarity.py    # Track B, Section 1 Part 2
+python section2_neighborhood_cf/user_based/run_section2_part1.py     # Track C, Section 2 Part 1
+python section3_clustering_cf/kmeans/run_section3_part1.py           # Track C, Section 3 Part 1 (after Section 2 Part 1)
 ```
+Run order matters for Section 3: Section 3 Part 1 reads `results/section2_part1/best_config.json`, and
+Sections 3 Part 2 / Part 3 read the cluster hand-off files in `results/section3_part1/`.
 All paths are relative to each script's location. Outputs are written to `results/`.
 
 ## Repository structure
 ```
-dataset/            raw ML-1M + processed shared split
+dataset/
+  ml-1m/                         raw ML-1M files
+  processed/                     shared split (seed 425) - do not regenerate
 section1_statistical_analysis/
-section2_neighborhood_cf/{user_based,item_based,significance_weighting}/
-section3_clustering_cf/{kmeans,neighbor_preservation,complexity}/
-utils/              shared code (data_prep.py)
-results/            generated tables and figures, one folder per part
-report/             final report (PDF + Word)
+  rating_stats.py                Track A - S1 Part 1 (README_section1_part1.md)
+  part2_corating_similarity.py   Track B - S1 Part 2
+section2_neighborhood_cf/
+  user_based/                    Track C - S2 Part 1: similarity.py, ubcf.py (shared CF core), case studies
+  significance_weighting/        Track C - S2 Part 1 discount factor (user-based)
+  item_based/                    Track D - S2 Part 2
+section3_clustering_cf/
+  kmeans/                        Track C - S3 Part 1
+  neighbor_preservation/         Track B - S3 Part 2
+  complexity/                    Track A - S3 Part 3
+utils/
+  data_prep.py                   shared split (Track B)
+  metrics.py                     MAE / RMSE / coverage (Track C)
+results/                         one folder per part: section1_part1, section1_part2, section2_part1, section3_part1, ...
+report/                          final report (PDF + Word)
 ```
+
+Shared code used across tracks: `section2_neighborhood_cf/user_based/similarity.py` and `ubcf.py`
+(raw cosine, mean-centred cosine, Pearson, discounting, prediction; `CandidateBlock` restricts the
+neighbour search to one cluster) and `utils/metrics.py`. Change them only after telling the group.

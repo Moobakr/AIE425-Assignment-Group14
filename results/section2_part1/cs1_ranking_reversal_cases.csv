@@ -1,0 +1,16 @@
+target_user,method_a,method_b,shared_in_top10,pct_replaced,mean_abs_rank_shift_of_shared,same_top1,substantial
+557,mcs,pcc,0,100.0,,False,True
+2660,mcs,pcc,0,100.0,,False,True
+2711,mcs,pcc,0,100.0,,False,True
+3106,mcs,pcc,0,100.0,,False,True
+3937,mcs,pcc,0,100.0,,False,True
+3975,mcs,pcc,0,100.0,,False,True
+4170,mcs,pcc,0,100.0,,False,True
+4369,mcs,pcc,0,100.0,,False,True
+4709,mcs,pcc,0,100.0,,False,True
+5016,cosine,mcs,0,100.0,,False,True
+5016,mcs,pcc,0,100.0,,False,True
+396,mcs,pcc,0,100.0,,False,True
+990,mcs,pcc,0,100.0,,False,True
+1078,mcs,pcc,0,100.0,,False,True
+1688,mcs,pcc,0,100.0,,False,True

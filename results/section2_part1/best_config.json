@@ -1,0 +1,50 @@
+{
+  "criterion": "lowest validation RMSE over identical validation pairs (ties: MAE, then smaller beta); k=10",
+  "per_method": {
+    "cosine": {
+      "beta": 20,
+      "val_common_rmse": 1.0037516412574783,
+      "val_common_mae": 0.7874568546773645,
+      "val_rmse_no_discount_same_pairs": 1.0429104286246078,
+      "discount_helps_on_validation": true,
+      "k": 10,
+      "val_rmse_at_chosen_k": 1.0037516412574783,
+      "val_best_k_by_rmse_only": 40,
+      "test_mae": 0.8005397196294509,
+      "test_rmse": 1.0271220218395536,
+      "test_coverage_pct": 100.0
+    },
+    "mcs": {
+      "beta": 20,
+      "val_common_rmse": 0.9455059657521828,
+      "val_common_mae": 0.7234171877652521,
+      "val_rmse_no_discount_same_pairs": 0.9803733296715488,
+      "discount_helps_on_validation": true,
+      "k": 40,
+      "val_rmse_at_chosen_k": 0.9296479361064673,
+      "val_best_k_by_rmse_only": 40,
+      "test_mae": 0.6911702545657049,
+      "test_rmse": 0.8911909866212431,
+      "test_coverage_pct": 100.0
+    },
+    "pcc": {
+      "beta": 20,
+      "val_common_rmse": 0.9594291935941242,
+      "val_common_mae": 0.7338415385647219,
+      "val_rmse_no_discount_same_pairs": 0.9817703136194735,
+      "discount_helps_on_validation": true,
+      "k": 40,
+      "val_rmse_at_chosen_k": 0.9340987345729904,
+      "val_best_k_by_rmse_only": 40,
+      "test_mae": 0.6916737504416928,
+      "test_rmse": 0.8963267399844808,
+      "test_coverage_pct": 100.0
+    }
+  },
+  "overall_best_method": "mcs",
+  "overall_best_beta": 20,
+  "k_rule": "smallest k in {5,10,20,40} whose validation RMSE is within 0.5% of the best validation RMSE",
+  "final_best_method": "mcs",
+  "final_best_beta": 20,
+  "final_best_k": 40
+}
