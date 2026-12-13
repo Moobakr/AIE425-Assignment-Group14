@@ -1,0 +1,4 @@
+K,partition,max_size,C_cluster,reduction_pct
+15,balanced,403,1213035,93.34877929221649
+15,two large clusters + singletons,3020,9078211,50.22304798062045
+15,one giant cluster + singletons,6026,18153325,0.4630771947024215

@@ -1,0 +1,39 @@
+{
+  "config": {
+    "method": "mcs",
+    "beta": 20,
+    "k": 40,
+    "K_selected": 15,
+    "R_values": [
+      5,
+      10,
+      20
+    ],
+    "repeats": 3,
+    "m_users": 6040,
+    "n_targets": 30,
+    "n_test_pairs": 1239
+  },
+  "consistency_checks": {
+    "strict_K5_equals_trackC": true,
+    "strict_K10_equals_trackC": true,
+    "strict_K15_equals_trackC": true,
+    "strict_K20_equals_trackC": true,
+    "strict_K30_equals_trackC": true,
+    "strict_K50_equals_trackC": true,
+    "global_equals_trackC": true,
+    "relaxed_R5_mae_equals_trackB": true,
+    "relaxed_R10_mae_equals_trackB": true,
+    "relaxed_R20_mae_equals_trackB": true
+  },
+  "Q3_12_break_even": {
+    "K": 15,
+    "clustering_setup_seconds": 0.8580345390000161,
+    "online_similarity_saving_per_target_seconds": 0.00263065286666612,
+    "break_even_target_requests": 326.1679067855961,
+    "offline_global_table_seconds": 11.980289034000009,
+    "offline_cluster_table_plus_setup_seconds": 2.332350501999997,
+    "per_call_overhead_ms": 0.0694628466665866
+  },
+  "global_dense_matrix_bytes_measured": 291852800
+}
