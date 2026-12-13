@@ -1,0 +1,15 @@
+{
+  "k_elbow": 15,
+  "k_silhouette": 5,
+  "k_selected": 15,
+  "rule": "disagree (elbow 15, silhouette 5); highest silhouette among K >= elbow K",
+  "seed": 425,
+  "k_list": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ]
+}

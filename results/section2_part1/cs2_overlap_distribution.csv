@@ -1,0 +1,28 @@
+scope,metric,value
+all target-candidate pairs with defined Pearson,percentile_0,2.0
+all target-candidate pairs with defined Pearson,percentile_5,3.0
+all target-candidate pairs with defined Pearson,percentile_25,6.0
+all target-candidate pairs with defined Pearson,percentile_50,12.0
+all target-candidate pairs with defined Pearson,percentile_75,25.0
+all target-candidate pairs with defined Pearson,percentile_95,69.0
+all target-candidate pairs with defined Pearson,percentile_100,457.0
+all target-candidate pairs with defined Pearson,n_pairs,149999.0
+all target-candidate pairs with defined Pearson,pct_pairs_overlap_below_beta_5,15.238101587343916
+all target-candidate pairs with defined Pearson,pct_pairs_overlap_below_beta_10,40.62227081513877
+all target-candidate pairs with defined Pearson,pct_pairs_overlap_below_beta_20,67.47244981633212
+all target-candidate pairs with defined Pearson,pct_pairs_overlap_below_beta_40,86.84257895052635
+"undiscounted top-10 neighbours, cosine",median_overlap,4.0
+"undiscounted top-10 neighbours, cosine",pct_overlap_below_beta_5,78.66666666666666
+"undiscounted top-10 neighbours, cosine",pct_overlap_below_beta_10,98.66666666666667
+"undiscounted top-10 neighbours, cosine",pct_overlap_below_beta_20,100.0
+"undiscounted top-10 neighbours, cosine",pct_overlap_below_beta_40,100.0
+"undiscounted top-10 neighbours, mcs",median_overlap,3.0
+"undiscounted top-10 neighbours, mcs",pct_overlap_below_beta_5,93.0
+"undiscounted top-10 neighbours, mcs",pct_overlap_below_beta_10,99.66666666666667
+"undiscounted top-10 neighbours, mcs",pct_overlap_below_beta_20,100.0
+"undiscounted top-10 neighbours, mcs",pct_overlap_below_beta_40,100.0
+"undiscounted top-10 neighbours, pcc",median_overlap,4.0
+"undiscounted top-10 neighbours, pcc",pct_overlap_below_beta_5,72.0
+"undiscounted top-10 neighbours, pcc",pct_overlap_below_beta_10,99.33333333333333
+"undiscounted top-10 neighbours, pcc",pct_overlap_below_beta_20,100.0
+"undiscounted top-10 neighbours, pcc",pct_overlap_below_beta_40,100.0

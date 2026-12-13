@@ -1,0 +1,4 @@
+method,candidates,undefined_fewer_than_2_corated,undefined_zero_variance_or_denominator,positive,negative,exactly_zero,sign_flips_after_discount,mean_negative_similarity_before,pct_negative_with_overlap_below_5,mean_negative_similarity_after_beta_5,pct_negative_with_overlap_below_10,mean_negative_similarity_after_beta_10,pct_negative_with_overlap_below_20,mean_negative_similarity_after_beta_20,pct_negative_with_overlap_below_40,mean_negative_similarity_after_beta_40
+cosine,181170,18304,0,162866,0,0,0,,,,,,,,,
+mcs,181170,18304,191,114133,48302,240,0,-0.29326919724991507,28.559894000248438,-0.23044107219360604,57.46552937766552,-0.1621286681589283,82.0545733095938,-0.09920400555990984,95.43290132913751,-0.05417954358609989
+pcc,181170,18304,12867,99297,45318,5384,0,-0.332057871611497,19.70960766141489,-0.2747213569772388,50.14343086632243,-0.19742170130282388,78.57142857142857,-0.12179343897638924,94.53418067875899,-0.06658725456660615
