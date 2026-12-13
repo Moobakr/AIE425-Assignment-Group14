@@ -42,6 +42,8 @@ python section1_statistical_analysis/rating_stats.py                 # Track A, 
 python section1_statistical_analysis/part2_corating_similarity.py    # Track B, Section 1 Part 2
 python section2_neighborhood_cf/user_based/run_section2_part1.py     # Track C, Section 2 Part 1
 python section3_clustering_cf/kmeans/run_section3_part1.py           # Track C, Section 3 Part 1 (after Section 2 Part 1)
+python section3_clustering_cf/neighbor_preservation/part2_missing_neighbor.py  # Track B, Section 3 Part 2
+python section3_clustering_cf/complexity/part3_complexity.py         # Track A, Section 3 Part 3 (after all of the above)
 ```
 Run order matters for Section 3: Section 3 Part 1 reads `results/section2_part1/best_config.json`, and
 Sections 3 Part 2 / Part 3 read the cluster hand-off files in `results/section3_part1/`.
@@ -62,7 +64,7 @@ section2_neighborhood_cf/
 section3_clustering_cf/
   kmeans/                        Track C - S3 Part 1
   neighbor_preservation/         Track B - S3 Part 2
-  complexity/                    Track A - S3 Part 3
+  complexity/                    Track A - S3 Part 3 (part3_complexity.py)
 utils/
   data_prep.py                   shared split (Track B)
   metrics.py                     MAE / RMSE / coverage (Track C)
