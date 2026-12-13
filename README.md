@@ -3,9 +3,9 @@ Neighborhood CF & Clustering in CF – Fall 2026/27
 
 | Track | Owner | Parts |
 |---|---|---|
-| A | _name (ID)_ | Section 1 Part 1; Section 3 Part 3 |
+| A | Mohamed Waleed (222101448) | Section 1 Part 1; Section 3 Part 3 |
 | B | Mohamed AbuBakr Ali (222101295) | Section 1 Part 2; Section 3 Part 2 |
-| C | _name (ID)_ | Section 2 Part 1; Section 3 Part 1 |
+| C | Kareem Osama (222101196) | Section 2 Part 1; Section 3 Part 1 |
 | D | Whole group | Section 2 Part 2; Section 3 Part 4; integration |
 
 ## Dataset
