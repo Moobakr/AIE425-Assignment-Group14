@@ -91,8 +91,9 @@ python section2_neighborhood_cf/user_based/test_similarity.py
 python section3_clustering_cf/kmeans/test_kmeans.py
 python utils/verify_pipeline.py
 ```
-Run order matters for Section 3: Section 3 Part 1 reads `results/section2_part1/best_config.json`, and
-Sections 3 Part 2 / Part 3 read the cluster hand-off files in `results/section3_part1/`.
+Run order matters for Section 3: Section 3 Part 1 uses the Section 2 Part 1 configuration (MCS, β = 20,
+k = 40, recorded in `results/section2_part1/best_config.json`), and Sections 3 Part 2 / Part 3 read the
+cluster hand-off files in `results/section3_part1/`.
 All paths are relative to each script's location. Outputs are written to `results/`.
 
 ## Evidence and checks
@@ -133,6 +134,8 @@ section3_clustering_cf/
 utils/
   data_prep.py                   shared split (Track B)
   metrics.py                     MAE / RMSE / coverage (Track C)
+  restore_results.py             restores the full local result tables (whole group)
+  verify_pipeline.py             integrated checks of the saved results (whole group)
 results/                         one folder per part: section1_part1, section1_part2, section2_part1, section3_part1, ...
 report/                          final report (PDF + Word)
 ```
@@ -140,8 +143,9 @@ report/                          final report (PDF + Word)
 Section 2 Part 2 reads the saved Part 1 user predictions, configuration and neighbor replacement
 summary. See [the item-based analysis](results/section2_part2/REPORT_MATERIAL_section2_part2.md)
 for the ranking convention and results. The final comparison can use
-`results/section2_part2/best_comparison.csv`, `section2_comparison.csv`, `best_config.json`
-and `handoff_best_item_based_predictions_test.csv` in the same directory.
+`results/section2_part2/best_comparison.csv` and `best_config.json`. `section2_comparison.csv` and
+`handoff_best_item_based_predictions_test.csv` are in `results/section2_part2/public/` until
+`utils/restore_results.py` restores the full tables into the same directory.
 
 Section 3 Part 4 checks the Section 2 handoffs, selected cluster labels, Part 2 predictions and
 Part 3 cost table. It benchmarks all six configurations on the same machine, with three runs per
