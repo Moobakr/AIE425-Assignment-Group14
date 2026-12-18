@@ -93,11 +93,12 @@ def neighbor_preservation(top_rows, labels, u_row):
     return same.sum() / TOP, same
 
 
-def outside_top_r(w, labels, u_row, R):
+def outside_top_r(w, n, labels, u_row, R):
     """O_R(u): the R users outside u's cluster with the largest positive DS.
-    Ties are broken by the smaller row index (deterministic)."""
+    Ties follow the group rule: larger number of co-rated items n, then the
+    smaller row index (deterministic)."""
     outside = np.flatnonzero((labels != labels[u_row]) & (w > 0))
-    order = np.lexsort((outside, -w[outside]))[:R]
+    order = np.lexsort((outside, -n[outside], -w[outside]))[:R]
     return outside[order]
 
 
@@ -192,21 +193,19 @@ def plot_relaxation(summary, path):
     d = summary.set_index("variant").loc[["strict"] + [f"relaxed_R{R}" for R in R_VALUES] + ["global"]]
     labels = ["Strict"] + [f"Relaxed R={R}" for R in R_VALUES] + ["Global"]
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), dpi=150)
-    for ax, col, title in zip(axes, ["mae", "coverage_pct", "avg_np10"],
-                              ["MAE (all predicted pairs)", "Coverage (%)", "Average NP@10"]):
+    for ax, col, title, ylabel in zip(axes, ["mae", "coverage_pct", "avg_np10"],
+                                      ["MAE (all predicted pairs)", "Coverage (%)", "Average NP@10"],
+                                      ["MAE (stars)", "Coverage (%)", "NP@10 (%)"]):
         vals = d[col] * (100 if col == "avg_np10" else 1)
         colors = [ORANGE] + [BLUE] * len(R_VALUES) + [GREY]
         ax.bar(range(len(d)), vals, color=colors, width=0.7)
-        lo, hi = vals.min(), vals.max()
-        pad = (hi - lo) * 0.6 + 1e-3
-        ax.set_ylim(0 if col == "avg_np10" else max(0, lo - pad),
-                    110 if col == "avg_np10" else hi + pad * 0.5)
+        ax.set_ylim(0, vals.max() * 1.15)      # bars start at zero so heights are comparable
         for x, v in enumerate(vals):
             ax.text(x, v, f"{v:.3f}" if col == "mae" else f"{v:.1f}", ha="center", va="bottom",
                     fontsize=8, color=INK)
         ax.set_xticks(range(len(d)))
         ax.set_xticklabels(labels, rotation=30, ha="right", fontsize=8)
-        style(ax, title, "", "")
+        style(ax, title, "Candidate search", ylabel)
     fig.suptitle("Strict vs. boundary-relaxed clustering vs. global CF (test set, 30 target users)",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
@@ -280,7 +279,7 @@ def main():
         for r in G:
             own = cluster_rows[labels[r]]
             own = own[own != r]
-            out_r = outside_top_r(G[r][0], labels, r, R)
+            out_r = outside_top_r(G[r][0], G[r][1], labels, r, R)
             outsiders[(R, r)] = out_r
             variants[name][r] = (restrict(G[r][0], np.concatenate([own, out_r])), G[r][1])
 

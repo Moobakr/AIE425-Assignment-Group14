@@ -1,0 +1,2 @@
+statistic,value
+"pairs with n_common >= 5, MAD <= 0.5, Jaccard <= 0.05",3985
