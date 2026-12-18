@@ -37,5 +37,4 @@ Individual steps can also be run alone, but in this order: `test_similarity.py`,
 * Ties: larger similarity, then larger |P|, then smaller user id. No random numbers are used in this part (seed 425 only affects the shared split).
 * Validation setting: fit on `train_fit.csv`, evaluate on `val.csv`; final setting: fit on `train_full.csv`, evaluate on `test.csv`. beta and k are chosen on validation only.
 
-## AI assistance
-The original Track C documentation credits Claude (Anthropic) for assistance with the design, implementation, testing and explanation of the user-based CF experiments.
+
