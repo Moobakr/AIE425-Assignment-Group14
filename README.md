@@ -85,8 +85,8 @@ python section3_clustering_cf/kmeans/run_section3_part1.py           # Track C, 
 python section3_clustering_cf/neighbor_preservation/part2_missing_neighbor.py  # Track B, Section 3 Part 2
 python section3_clustering_cf/complexity/part3_complexity.py         # Track A, Section 3 Part 3 (after all of the above)
 python section3_clustering_cf/complexity/complexity_notes.py         # update timings and Q3.9–3.12
-python section3_clustering_cf/final_decision/run_section3_part4.py   # Track D, after all previous stages
-python section3_clustering_cf/final_decision/test_final_decision.py  # verify R9 and R10
+python section3_clustering_cf/complexity/run_section3_part4.py       # Track D, after all previous stages
+python section3_clustering_cf/complexity/test_final_decision.py      # verify R9 and R10
 python section2_neighborhood_cf/user_based/test_similarity.py
 python section3_clustering_cf/kmeans/test_kmeans.py
 python utils/verify_pipeline.py
@@ -129,8 +129,11 @@ section2_neighborhood_cf/
 section3_clustering_cf/
   kmeans/                        Track C - S3 Part 1
   neighbor_preservation/         Track B - S3 Part 2
-  complexity/                    Track A - S3 Part 3 (part3_complexity.py)
-  final_decision/                Track D - S3 Part 4
+  complexity/
+    part3_complexity.py          Track A - S3 Part 3 benchmarks
+    complexity_notes.py          Track A - S3 Part 3 analysis
+    run_section3_part4.py        Track D - S3 Part 4 comparison and recommendation
+    test_final_decision.py       Track D - R9 and R10 checks
 utils/
   data_prep.py                   shared split (Track B)
   metrics.py                     MAE / RMSE / coverage (Track C)

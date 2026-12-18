@@ -21,3 +21,13 @@ Outputs in `results/section3_part3/`:
 | REPORT_MATERIAL_section3_part3.md | numbers, interpretation, answers to Q3.9-Q3.12 |
 
 Comparison counts and memory are exact; timings are medians of 3 runs and vary between machines and runs.
+
+## Section 3 Part 4 — Final engineering decision (Track D)
+
+After completing Sections 1 and 2 and Section 3 Parts 1–3, run these commands from the project root.
+
+    python section3_clustering_cf/complexity/run_section3_part4.py
+    python section3_clustering_cf/complexity/test_final_decision.py
+
+The first command compares the six configurations and writes R9, R10 and the confidence
+record to `results/section3_part4/`. The second checks the comparison and recommendation.

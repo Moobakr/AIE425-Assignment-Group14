@@ -11,7 +11,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "section3_clustering_cf" / "complexity"))
 sys.path.insert(0, str(ROOT / "section2_neighborhood_cf" / "item_based"))
 import part3_complexity as cost
 from item_cf import ItemModel
