@@ -1,6 +1,6 @@
 statistic,value
-"pearson_r(cosine, jaccard)",-0.008032475454905225
-"spearman_rho(cosine, jaccard)",-0.11829579511011655
+"pearson_r(cosine, jaccard)",-0.008032475454905227
+"spearman_rho(cosine, jaccard)",-0.11829579511011654
 cosine 90th percentile,0.9899494936611665
 jaccard 90th percentile,0.11116996233521656
 P(jaccard top10% | cosine top10%),0.004609412906356138

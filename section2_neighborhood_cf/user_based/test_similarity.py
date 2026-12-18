@@ -60,10 +60,11 @@ def test_lecture_example():
         line = {u: round(float(sim[rm.u_index[u]]), 3) for u in [1, 2, 4, 5]}
         print(f"  {m:6s} {line}")
         for u, e in expected.get(m, {}).items():
-            if abs(line[u] - e) > 0.0015:
+            if not np.isfinite(line[u]) or abs(line[u] - e) > 0.0015:
                 ok = False; print(f"    MISMATCH user {u}: got {line[u]}, lecture {e}")
     # Lecture 8: DF with beta=3 and n=4 common -> 1 ; n=2 -> 0.667
     print("  discount(0.965, n=2, beta=3) =", round(float(discount(np.array([.965]), np.array([2]), 3)[0]), 3), "(lecture 0.643)")
+    ok = ok and np.isclose(discount(np.array([.965]), np.array([2]), 3)[0], .965*2/3)
     print("  Test A:", "PASS" if ok else "FAIL")
     return ok
 
@@ -99,4 +100,6 @@ if __name__ == "__main__":
     a = test_lecture_example()
     print("Test B - fast version vs brute force on real data")
     b = test_against_bruteforce()
-    print("ALL PASSED" if a and b else "SOMETHING FAILED")
+    if not (a and b):
+        raise SystemExit("SOMETHING FAILED")
+    print("ALL PASSED")

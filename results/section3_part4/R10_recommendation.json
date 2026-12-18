@@ -1,0 +1,13 @@
+{
+  "recommended": "global",
+  "system": "global user CF",
+  "method": "mcs",
+  "beta": 20,
+  "k": 40,
+  "priority": [
+    "max n_predicted",
+    "min common_rmse",
+    "min common_mae",
+    "min comparisons"
+  ]
+}

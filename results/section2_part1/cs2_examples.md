@@ -1,3 +1,5 @@
+Group 14 | Mohamed Waleed (222101448), Mohamed AbuBakr Ali (222101295), Kareem Osama (222101196)
+
 # CS2 examples: discounting vs no discounting (test pairs, k=10)
 For each similarity measure the selected beta (from validation) is compared with no discount.
 Error = |actual - clipped prediction|. 'used' = similarity used to rank/weight neighbours.

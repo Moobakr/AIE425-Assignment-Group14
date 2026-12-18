@@ -85,4 +85,6 @@ if __name__ == "__main__":
     a = test_lecture_examples()
     print("Tests C/D/E - real data")
     b = test_real_data()
-    print("ALL PASSED" if a and b else "SOMETHING FAILED")
+    if not (a and b):
+        raise SystemExit("SOMETHING FAILED")
+    print("ALL PASSED")

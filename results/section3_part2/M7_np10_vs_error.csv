@@ -1,8 +1,8 @@
-statistic,value
-"pearson_r(NP@10, MAE_strict - MAE_global)",-0.30153091933414977
-"spearman_rho(NP@10, MAE_strict - MAE_global)",-0.2615422057273979
-"mean delta MAE, users with NP@10 = 0",0.06948976520007454
-"mean delta MAE, users with NP@10 > 0",-0.0005390257036166315
-number of users with NP@10 = 0,17.0
-"pearson_r(NP@40, MAE_strict - MAE_global)",-0.3336712951261027
-"pearson_r(NP@10, MAE_strict)",-0.3005427480475202
+statistic,value,subset,n_common
+"pearson_r(NP@10, MAE_strict - MAE_global)",-0.24804152968458593,matched,1223
+"spearman_rho(NP@10, MAE_strict - MAE_global)",-0.251616505320286,matched,1223
+"mean delta MAE, users with NP@10 = 0",0.06341132403721478,matched,1223
+"mean delta MAE, users with NP@10 > 0",0.011952954061203062,matched,1223
+number of users with NP@10 = 0,17.0,matched,1223
+"pearson_r(NP@40, MAE_strict - MAE_global)",-0.30013166381731465,matched,1223
+"pearson_r(NP@10, MAE_strict)",-0.3005427480475202,matched,1223

@@ -1,0 +1,421 @@
+{
+  "section1_part2/T2_counterexample_ratings.csv": {
+    "columns": [
+      "user_u",
+      "user_v",
+      "item_id",
+      "rating_u",
+      "rating_v",
+      "timestamp"
+    ],
+    "local": {
+      "rating_u": false,
+      "rating_v": false,
+      "timestamp": false
+    },
+    "sha256_lf": "93162453a9543a31cc67f0517a67996fe33fa67ca2a1d44ac9a3fe9b3f2f719d"
+  },
+  "section2_part1/cs1_predictions_test.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_cosine_raw",
+      "pred_mcs_raw",
+      "pred_pcc_raw"
+    ],
+    "local": {
+      "actual": false
+    },
+    "sha256_lf": "d4591c5d1dd734aead9dd7a447b9a8412e81bc476ac24594760da5ea43d39eb8"
+  },
+  "section2_part1/cs2_examples.csv": {
+    "columns": [
+      "method",
+      "beta",
+      "outcome",
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_no_discount",
+      "pred_discounted",
+      "abs_err_before",
+      "abs_err_after"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "9327a77470ba58e48ea11a976e8ea6e261411487b5215617327f582c80a73a46"
+  },
+  "section2_part1/cs2_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "setting",
+      "method",
+      "mode",
+      "beta",
+      "k",
+      "pred_raw",
+      "pred_clipped",
+      "n_used"
+    ],
+    "local": {
+      "rating": false
+    },
+    "sha256_lf": "11101ce17dab8a7c1bbc065408964d15c3ab04a6c58c41788df13eac097672d2"
+  },
+  "section2_part1/cs3_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "setting",
+      "method",
+      "beta",
+      "k",
+      "pred_raw",
+      "pred_clipped",
+      "n_used"
+    ],
+    "local": {
+      "rating": false
+    },
+    "sha256_lf": "5446e5d3f768153a96a4163d79de8acc589d5b9d60a931eabaf241e64bca301f"
+  },
+  "section2_part1/handoff_best_user_based_predictions_test.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_raw",
+      "pred_clipped",
+      "n_neighbors_used",
+      "method",
+      "beta",
+      "k"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "b4e4164839badedf2b65fbdaf62084644510570f573c327a13d0e1a38f4989eb"
+  },
+  "section2_part1/handoff_mcs_user_based_predictions_test.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_raw",
+      "pred_clipped",
+      "n_neighbors_used",
+      "method",
+      "beta",
+      "k"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "b4e4164839badedf2b65fbdaf62084644510570f573c327a13d0e1a38f4989eb"
+  },
+  "section2_part2/baseline_disagreements.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "user_raw",
+      "user_pred",
+      "user_neighbors",
+      "method",
+      "beta",
+      "k",
+      "item_pred",
+      "item_neighbors",
+      "train_count",
+      "popularity",
+      "user_mean",
+      "user_error",
+      "item_error",
+      "gap",
+      "baseline_item_pred",
+      "baseline_neighbors",
+      "baseline_gap"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "6c17db10c13083933a0e63ccb9b7cc5532fe36eea7902b51485cde6f711c8415"
+  },
+  "section2_part2/handoff_best_item_based_predictions_test.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_raw",
+      "pred_clipped",
+      "n_neighbors_used",
+      "method",
+      "beta",
+      "k"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "8268bea78078b24b02d16e38975a1f1353253102a3007af1e3a3bcc4cdcb17fe"
+  },
+  "section2_part2/largest_disagreements.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "user_raw",
+      "user_pred",
+      "user_neighbors",
+      "method",
+      "beta",
+      "k",
+      "item_pred",
+      "item_neighbors",
+      "train_count",
+      "popularity",
+      "user_mean",
+      "user_error",
+      "item_error",
+      "gap",
+      "baseline_item_pred",
+      "baseline_neighbors",
+      "baseline_gap"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "6ca944dd962dbf4770566f50907e6994e60da4dc2457eed024bfdabd85896426"
+  },
+  "section2_part2/paired_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "user_raw",
+      "user_pred",
+      "user_neighbors",
+      "method",
+      "beta",
+      "k",
+      "item_pred",
+      "item_neighbors",
+      "train_count",
+      "popularity",
+      "user_mean",
+      "user_error",
+      "item_error",
+      "gap",
+      "baseline_item_pred",
+      "baseline_neighbors",
+      "baseline_gap"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "97dacc3a5e2313534f0b7c5da59f80a51965465b6deee6a13a6627600204c238"
+  },
+  "section2_part2/prediction_evidence.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "neighbor_id",
+      "rating",
+      "common_raters",
+      "weight",
+      "contribution"
+    ],
+    "local": {
+      "rating": true
+    },
+    "sha256_lf": "9e30c87424f1a0ff7322d18f835028803b14ad8739d5f03675634b76863ef511"
+  },
+  "section2_part2/section2_comparison.csv": {
+    "columns": [
+      "method",
+      "beta",
+      "k",
+      "selected",
+      "mean_top10_pct_replaced",
+      "comparisons",
+      "similarity_seconds",
+      "prediction_seconds",
+      "worst_user",
+      "worst_item",
+      "worst_actual",
+      "worst_pred",
+      "max_abs_error",
+      "n_requested",
+      "n_predicted",
+      "coverage_pct",
+      "mae",
+      "rmse",
+      "common_n",
+      "common_mae",
+      "common_rmse"
+    ],
+    "local": {
+      "worst_actual": true
+    },
+    "sha256_lf": "6387eff822c13520d1dd00ae1b346acd631217d7c8105c91e2f5966a3f3e78c1"
+  },
+  "section2_part2/test_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "pred_beta_none_k_5",
+      "pred_beta_none_k_10",
+      "pred_beta_none_k_20",
+      "pred_beta_none_k_40",
+      "pred_beta_5_k_5",
+      "pred_beta_5_k_10",
+      "pred_beta_5_k_20",
+      "pred_beta_5_k_40",
+      "pred_beta_10_k_5",
+      "pred_beta_10_k_10",
+      "pred_beta_10_k_20",
+      "pred_beta_10_k_40",
+      "pred_beta_20_k_5",
+      "pred_beta_20_k_10",
+      "pred_beta_20_k_20",
+      "pred_beta_20_k_40",
+      "pred_beta_40_k_5",
+      "pred_beta_40_k_10",
+      "pred_beta_40_k_20",
+      "pred_beta_40_k_40"
+    ],
+    "local": {
+      "rating": false
+    },
+    "sha256_lf": "9a70895fd9d39e34b5f7fb942a5c15ac700a1ed02945b3f980d30adef3d7aa78"
+  },
+  "section2_part2/val_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "pred_beta_none_k_5",
+      "pred_beta_none_k_10",
+      "pred_beta_none_k_20",
+      "pred_beta_none_k_40",
+      "pred_beta_5_k_5",
+      "pred_beta_5_k_10",
+      "pred_beta_5_k_20",
+      "pred_beta_5_k_40",
+      "pred_beta_10_k_5",
+      "pred_beta_10_k_10",
+      "pred_beta_10_k_20",
+      "pred_beta_10_k_40",
+      "pred_beta_20_k_5",
+      "pred_beta_20_k_10",
+      "pred_beta_20_k_20",
+      "pred_beta_20_k_40",
+      "pred_beta_40_k_5",
+      "pred_beta_40_k_10",
+      "pred_beta_40_k_20",
+      "pred_beta_40_k_40"
+    ],
+    "local": {
+      "rating": false
+    },
+    "sha256_lf": "586c62bfda1c80005017ffea15846a84927ae10b817466a89f6a814b441c6792"
+  },
+  "section3_part1/handoff_predictions_clustered_vs_global_test.csv": {
+    "columns": [
+      "K",
+      "user_id",
+      "item_id",
+      "actual",
+      "pred_global_raw",
+      "pred_cluster_raw",
+      "n_neighbors_used"
+    ],
+    "local": {
+      "actual": true
+    },
+    "sha256_lf": "2356a0043ebf521837907752ea6b82c643ba67572bb92a08d9f92c133bc40ce2"
+  },
+  "section3_part2/M6_lowest5_global_vs_strict_pairs.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "pred_global",
+      "pred_strict",
+      "used_global",
+      "used_strict",
+      "abs_err_global",
+      "abs_err_strict",
+      "common"
+    ],
+    "local": {
+      "rating": false
+    },
+    "sha256_lf": "9821210c984149426e8a4242dff4c2214486a9e69e3b80bf63c84a52bda2faa3"
+  },
+  "section3_part2/M6_test_predictions_all_variants.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "rating",
+      "timestamp",
+      "pred_global",
+      "used_global",
+      "pred_strict",
+      "used_strict",
+      "pred_relaxed_R5",
+      "used_relaxed_R5",
+      "pred_relaxed_R10",
+      "used_relaxed_R10",
+      "pred_relaxed_R20",
+      "used_relaxed_R20"
+    ],
+    "local": {
+      "rating": false,
+      "timestamp": false
+    },
+    "sha256_lf": "a96fb37c48e34331eeaa8561bf16f312a4620717207347d96f5f3d55247d5af1"
+  },
+  "section3_part4/confidence_record.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "variant",
+      "beta",
+      "k",
+      "prediction",
+      "predicted",
+      "neighbors_used",
+      "neighborhood_fill",
+      "absolute_error"
+    ],
+    "local": {
+      "actual": false
+    },
+    "sha256_lf": "b85a752b8df9381a39b247684bfc69f745cbc2023f5e98315171550f74e0cff0"
+  },
+  "section3_part4/R9_aligned_predictions.csv": {
+    "columns": [
+      "user_id",
+      "item_id",
+      "actual",
+      "global",
+      "strict",
+      "relaxed_R5",
+      "relaxed_R10",
+      "relaxed_R20",
+      "item",
+      "common"
+    ],
+    "local": {
+      "actual": false
+    },
+    "sha256_lf": "1b58500a38572f78efd096d34c283beaeff8fef10e47d81abca44cc10c10f753"
+  }
+}

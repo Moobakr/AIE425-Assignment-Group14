@@ -1,3 +1,5 @@
+Group 14 | Mohamed Waleed (222101448), Mohamed AbuBakr Ali (222101295), Kareem Osama (222101196)
+
 # CS1 worked examples (target users with the largest neighbour-list changes)
 Similarities use training ratings only (train_full). Every number in the calculation blocks is computed in plain Python and asserted equal to the fast matrix implementation.
 
@@ -128,4 +130,3 @@ Only 0 of the 10 neighbours are common to the two lists (100% replaced); same to
 - raw cosine = 104.000 / ( sqrt(81.000) * sqrt(134.000) ) = **0.9982**
 - MCS        = 3.698 / ( sqrt(6.646) * sqrt(7.890) ) = **0.5107**
 - Pearson    = 5.429 / ( sqrt(5.429) * sqrt(5.429) ) = **1.0000**
-

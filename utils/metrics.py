@@ -15,6 +15,18 @@ A missing prediction is represented by NaN. It is NEVER turned into 0.
 import numpy as np
 
 
+def pearson(x, y):
+    """Pearson on paired finite observations. Pass average ranks for Spearman."""
+    a, b = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    valid = np.isfinite(a) & np.isfinite(b)
+    if valid.sum() < 2:
+        return np.nan
+    a, b = a[valid], b[valid]
+    a, b = a - a.mean(), b - b.mean()
+    denom = np.sqrt((a @ a) * (b @ b))
+    return float(a @ b / denom) if denom else np.nan
+
+
 def evaluate(actual, predicted):
     """actual, predicted: 1-D arrays of the same length (one entry per requested pair).
     predicted[i] is NaN when no prediction could be made.

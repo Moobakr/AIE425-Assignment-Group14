@@ -1,115 +1,75 @@
-# Report material - Section 3 Part 3: Computational Complexity Challenge
-Track A - Mohamed Waleed (222101448) - Group 14
-All numbers come from `section3_clustering_cf/complexity/part3_complexity.py` (files in this folder).
-Setting (from Track C): mean-centred cosine, discount β = 20, k = 40, selected K = 15; relaxed R ∈ {5, 10, 20} (Track B).
-m = 6,040 training users (all clustered). Online evaluation: 30 target users, 1,239 test ratings.
-Comparison counts and memory are exact. **Timings are wall-clock medians of 3 runs on one machine and change
-from run to run** (the global offline table took 14.0 s in one run and 12.0 s in the next); quote the CSV of
-your final run.
+# Section 3 Part 3 · Computational complexity
+Track A · Mohamed Waleed (222101448) · Group 14
 
-## Formulas
-C_global = m(m−1)/2 · C_cluster = Σ_c m_c(m_c−1)/2 · Reduction = (1 − C_cluster/C_global)·100 ·
-Factor = C_global / C_cluster · Memory = stored values × 8 bytes (MB = 1024² bytes) ·
-dense global = m² values, dense clusters = Σ m_c² values · balanced = sizes ⌊m/K⌋ or ⌈m/K⌉.
+The benchmark uses 6,040 training users and 1,239 requests from
+30 targets. All models use mean-centered cosine, β=20 and k=40.
+Stage times are medians of 3 runs. Totals sum stage medians.
 
-## T1–T4, T7, T8: comparison counts, memory, imbalance (`T1_4_7_8_comparisons_memory_imbalance.csv`)
-| K | sizes (min–max) | C_cluster | Reduction | Factor | balanced C | actual/balanced | dense memory |
-|---|---|---|---|---|---|---|---|
-| global | – | 18,237,780 | – | 1 | – | – | 278.33 MB |
-| 5 | 699–1,657 | 3,951,781 | 78.33% | 4.6 | 3,645,140 | ×1.084 | 60.35 MB |
-| 10 | 348–886 | 1,981,436 | 89.14% | 9.2 | 1,821,060 | ×1.088 | 30.28 MB |
-| **15** | 165–640 | **1,331,357** | **92.70%** | **13.7** | 1,213,035 | ×1.098 | **20.36 MB** |
-| 20 | 60–518 | 1,049,153 | 94.25% | 17.4 | 909,020 | ×1.154 | 16.06 MB |
-| 30 | 42–369 | 688,506 | 96.23% | 26.5 | 605,010 | ×1.138 | 10.55 MB |
-| 50 | 2–225 | 420,522 | 97.69% | 43.4 | 361,800 | ×1.162 | 6.46 MB |
-Storing only one triangle halves memory (global 139.14 MB, K = 15: 10.16 MB). The measured size of the dense
-global NumPy array was 291,841,600 bytes = 278.33 MB, matching m²·8.
+## Counts, storage and offline cost
 
-Imbalance (T8): K-means clusters are uneven (coefficient of variation of sizes 0.29–0.40), so every K needs
-8–16% more comparisons than a balanced split (K = 15: +118,322 pairs). Because the cost of a cluster grows with
-m_c², the largest clusters dominate the total.
+Global unique pairs equal m(m−1)/2. Within clusters, sum m_c(m_c−1)/2 over clusters c.
+Reduction is 100 × (1 − clustered/global) and the theoretical factor is global/clustered.
+A dense float64 table uses 8m² bytes, or 8 times the sum of squared cluster sizes for blocks.
+One MiB is 1,048,576 bytes. The measured global score array contains
+291,852,800 bytes. Temporary arrays consume extra memory.
+The offline loops evaluate both directions of each unique pair.
 
-## T5, T6, T10: measured OFFLINE stage - build every similarity table (`T5_6_10_offline_measured.csv`)
-Each user's similarity row is computed with the shared `similarity_to_all` (global: against all users;
-strict: against its own cluster only), discounted, and stored.
-| K | K-means fit | similarity tables | total offline | theory factor | measured factor (similarity) | measured factor (total) |
-|---|---|---|---|---|---|---|
-| global | – | 11.98 s | 11.98 s | 1 | 1 | 1 |
-| 5 | 0.22 s | 4.14 s | 4.37 s | 4.6 | 2.9 | 2.7 |
-| 10 | 0.55 s | 2.41 s | 2.97 s | 9.2 | 5.0 | 4.0 |
-| **15** | 0.84 s | 1.47 s | **2.33 s** | **13.7** | **8.1** | **5.1** |
-| 20 | 1.09 s | 1.22 s | 2.32 s | 17.4 | 9.9 | 5.2 |
-| 30 | 1.54 s | 0.96 s | 2.52 s | 26.5 | 12.5 | 4.8 |
-| 50 | 2.83 s | 0.88 s | 3.74 s | 43.4 | 13.6 | 3.2 |
-Fixed per-call overhead (a similarity call that scans only 2 candidates): ≈ 0.069 ms per call, ≈ 0.42 s for
-the 6,040 calls - present in every configuration and not reduced by clustering. Within-cluster similarities
-were checked to equal the same pairs in the global table (clustering changes who is compared, not the value).
+| K | Unique pairs | Reduction | Dense MiB | K-means s | Scoring s | Total s | Pair factor | Scoring speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Global | 18,237,780 | 0% | 278.33 | 0 | 18.749 | 18.749 | 1 | 1 |
+| 5 | 3,951,781 | 78.33% | 60.35 | 0.339 | 4.167 | 4.521 | 4.62 | 4.50 |
+| 10 | 1,981,436 | 89.14% | 30.28 | 1.081 | 2.540 | 3.638 | 9.20 | 7.38 |
+| 15 | 1,331,357 | 92.70% | 20.36 | 1.614 | 1.765 | 3.397 | 13.70 | 10.62 |
+| 20 | 1,049,153 | 94.25% | 16.05 | 2.309 | 1.455 | 3.784 | 17.38 | 12.88 |
+| 30 | 688,506 | 96.22% | 10.55 | 3.368 | 1.136 | 4.526 | 26.49 | 16.51 |
+| 50 | 420,522 | 97.69% | 6.46 | 5.691 | 0.891 | 6.608 | 43.37 | 21.04 |
 
-## T5, T6, T9: measured ONLINE stage - 30 target users, 1,239 test pairs (`T5_6_9_online_measured.csv`)
-| system | comparisons | similarity s | prediction s | time reduction | MAE | RMSE | coverage | RMSE (1,156 common pairs) |
-|---|---|---|---|---|---|---|---|---|
-| global | 181,170 | 0.094 | 0.070 | – | 0.6912 | 0.8912 | 100.00% | 0.8756 |
-| strict K=5 | 39,359 (−78.3%) | 0.033 | 0.029 | −61.8% | 0.6964 | 0.9031 | 99.52% | 0.8772 |
-| strict K=10 | 18,975 (−89.5%) | 0.019 | 0.020 | −75.9% | 0.7071 | 0.9221 | 98.87% | 0.8985 |
-| **strict K=15** | 12,657 (−93.0%) | 0.015 | 0.017 | −81.0% | 0.7067 | 0.9161 | 98.71% | 0.8883 |
-| relaxed K=15, R=5 | 12,807 | 0.018 | 0.017 | −78.5% | 0.7122 | 0.9211 | 99.27% | 0.8911 |
-| relaxed K=15, R=10 | 12,957 | 0.019 | 0.017 | −77.8% | 0.7079 | 0.9172 | 99.44% | 0.8906 |
-| relaxed K=15, R=20 | 13,257 | 0.019 | 0.017 | −78.0% | 0.6989 | 0.9049 | 99.76% | 0.8843 |
-| strict K=20 | 10,150 (−94.4%) | 0.013 | 0.016 | −82.3% | 0.7158 | 0.9195 | 97.74% | 0.9085 |
-| strict K=30 | 6,530 (−96.4%) | 0.010 | 0.013 | −86.0% | 0.7163 | 0.9299 | 96.37% | 0.9159 |
-| strict K=50 | 3,926 (−97.8%) | 0.007 | 0.012 | −88.3% | 0.7318 | 0.9471 | 95.08% | 0.9367 |
-Consistency: strict predictions for every K and the global predictions are identical to Track C's hand-off file;
-relaxed MAE values are identical to Track B's M9 table (summary.json, `consistency_checks`).
+## Online cost and prediction quality
 
-## T10: offline vs online cost
-| | Offline (once, then refreshed periodically) | Online (per request) |
-|---|---|---|
-| global | all-pairs table: O(m² · n′) time, m² stored values (278 MB) | look up neighbours / predict: O(k) per prediction |
-| strict | K-means O(K·m·d·iterations·restarts) + blocks + Σ m_c² · n′ time, Σ m_c² stored (20 MB at K = 15) | same O(k) lookup, or |C(u)| similarity computations if computed on request |
-| relaxed | strict + each user's similarity to ALL users to find its R best outsiders (≈ global table cost) + R extra values per user | |C(u)| + R computations |
-Measured: offline global 11.98 s vs 2.33 s at K = 15; relaxed offline ≈ 2.33 + 11.98 = 14.31 s (more than global),
-because finding the outsiders needs every global similarity.
+Online measurements score candidates on demand, select usable neighbors and aggregate their ratings.
+Only the final weighted average scales directly with k. The search and sorting steps also depend
+on eligible raters. MAE and coverage describe each model's predictions. Shared RMSE uses
+the same 1,156 requests across the entire K sweep.
 
-## Final comparison handed to Part 4 (`R8_final_complexity_comparison.csv`)
-| system | MAE | RMSE | coverage | offline pairs | online comparisons | offline s | memory |
-|---|---|---|---|---|---|---|---|
-| global user CF | 0.6912 | 0.8912 | 100.00% | 18,237,780 | 181,170 | 11.98 | 278.33 MB |
-| strict K = 15 | 0.7067 | 0.9161 | 98.71% | 1,331,357 | 12,657 | 2.33 | 20.36 MB |
-| relaxed K = 15, R = 20 | 0.6989 | 0.9049 | 99.76% | 18,237,780 | 13,257 | 14.31 | 22.20 MB |
+| System | K | R | Comparisons | Scoring s | Prediction s | MAE | Coverage | Shared RMSE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| global | 0 | 0 | 181,170 | 0.0902 | 0.0732 | 0.6912 | 100.00% | 0.8756 |
+| strict | 5 | 0 | 39,359 | 0.0254 | 0.0406 | 0.6964 | 99.52% | 0.8772 |
+| strict | 10 | 0 | 18,975 | 0.0135 | 0.0316 | 0.7071 | 98.87% | 0.8985 |
+| strict | 15 | 0 | 12,657 | 0.0099 | 0.0283 | 0.7067 | 98.71% | 0.8883 |
+| relaxed | 15 | 5 | 12,807 | 0.0104 | 0.0278 | 0.7122 | 99.27% | 0.8911 |
+| relaxed | 15 | 10 | 12,957 | 0.0106 | 0.0286 | 0.7079 | 99.44% | 0.8906 |
+| relaxed | 15 | 20 | 13,257 | 0.0111 | 0.0290 | 0.6989 | 99.76% | 0.8843 |
+| strict | 20 | 0 | 10,150 | 0.0089 | 0.0273 | 0.7158 | 97.74% | 0.9085 |
+| strict | 30 | 0 | 6,530 | 0.0065 | 0.0244 | 0.7163 | 96.37% | 0.9159 |
+| strict | 50 | 0 | 3,926 | 0.0048 | 0.0226 | 0.7318 | 95.08% | 0.9367 |
 
 ## Analytical questions
-**Q3.9 - Why does a 90% cut in comparisons give a smaller cut in execution time?**
-Because comparisons are only part of the work. (1) Every similarity call has fixed work - extracting the target's
-row, building its vectors - measured at ≈ 0.07 ms per call (≈ 0.42 s for 6,040 users), which clustering cannot
-remove: at K = 15 it is about 28% of the 1.47 s similarity stage. (2) Clustering adds its own offline work:
-K-means (0.84 s at K = 15, 2.83 s at K = 50) and building the cluster blocks. (3) The prediction stage does not
-scale with the candidate count: online it stayed between 0.012 and 0.070 s. (4) Sparse-matrix cost depends on the
-number of stored ratings in the candidate rows, not just their count, and heavy raters are not spread evenly.
-Evidence: at K = 50 comparisons fall by 97.7% (factor 43.4) but the offline similarity time falls by only 92.6%
-(factor 13.6) and the total offline time by 68.8% (factor 3.2); online, a 93.0% cut in comparisons at K = 15
-gives an 81.0% cut in total time.
 
-**Q3.10 - Can more clusters reduce cost while increasing error?**
-Yes. From K = 5 to K = 50 online comparisons fall from 39,359 to 3,926, while RMSE on the same 1,156 pairs rises
-from 0.877 to 0.937 (global 0.876) and coverage drops from 99.52% to 95.08%. Smaller clusters remove good
-neighbours (Track B, Q38_np10_by_K.csv: average NP@10 falls from 23.7% at K = 5 to 3.3% at K = 50) and leave some test items with
-no rater inside the cluster. The trend is not perfectly smooth (K = 15 has lower RMSE than K = 10), because which
-neighbours are lost depends on where the boundaries fall.
+**Q3.9.** F1 compares pair savings with measured time. At K=15, online comparisons
+fell 93.01% and total time fell
+76.63%. Extracting target rows and allocating vectors
+cost time even for a tiny block (approximately 0.087 ms per call).
+Sparse work also varies with ratings per candidate. K-means and constructing blocks add offline work.
 
-**Q3.11 - Why can two configurations with the same K need very different numbers of comparisons?**
-Because the cost is Σ m_c(m_c−1)/2, which grows with the square of each cluster size: one large cluster costs
-far more than several small ones with the same total. For K = 15 (`Q3_11_same_K_different_partitions.csv`):
-balanced sizes 1,213,035 pairs (−93.35%); two large clusters + 13 singletons 9,078,211 (−50.22%); one giant
-cluster + 14 singletons 18,153,325 (−0.46%, almost no saving). The real K-means result sits in between:
-1,331,357 pairs, ×1.098 the balanced count. Different seeds, features or K-means restarts give different size
-patterns and therefore different costs.
+**Q3.10.** Yes. In F2, moving from K=5 to K=50 reduces comparisons
+from 39,359 to 3,926 while matched RMSE rises
+from 0.8772 to 0.9367. Coverage drops from
+99.52% to 95.08%. Smaller neighborhoods exclude
+useful raters. Intermediate K values need not follow a monotonic trend.
 
-**Q3.12 - When can clustering cost more than it saves?**
-(1) When K-means is expensive relative to the similarity it saves: at K = 50 the total offline time (3.74 s) is
-higher than at K = 15 (2.33 s) because K-means alone takes 2.83 s. (2) When there are few requests: computing
-similarities on request saves ≈ 2.6 ms per target at K = 15, so the 0.86 s of clustering set-up pays off only
-after ≈ 326 target-user requests. (3) When the data changes quickly and the clusters must be recomputed often.
-(4) When m is small - the global table is already cheap. (5) When the fix for missing neighbours needs global
-similarities anyway: the relaxed variant must compute every user's similarity to all users to find its R best
-outsiders, so its offline cost (≈ 14.3 s) exceeds plain global CF (≈ 12.0 s). (6) When clusters are very uneven
-(Q3.11), so the saving almost disappears.
+**Q3.11.** Large clusters contribute quadratically. F3 shows the actual K=15 partition
+requires 1,331,357 pairs versus 1,213,035 when
+balanced, a factor of 1.098. With the same K, two large clusters
+plus singletons require 9,078,211 comparisons and one giant cluster
+plus singletons requires 18,153,325. A single large group can erase most savings.
+
+**Q3.12.** At K=15, setup takes 1.632 s. Dividing by
+per-target similarity savings gives about 609.4 target-user requests. Frequent refreshes, low demand,
+unbalanced sizes or many restarts can consume those savings. Strict offline work totals
+3.397 s. Our relaxed design adds global discovery
+to the strict stages, giving an estimated 22.146 s
+versus 18.749 s globally. The estimate excludes
+outside-list extraction. It assumes both scoring passes. R8 counts distinct pairs once,
+even if the two passes repeat some work. Relaxation adds one ID and score per outside
+neighbor per user to persistent block storage. See R8_final_complexity_comparison.csv.

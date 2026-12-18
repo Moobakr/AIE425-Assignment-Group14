@@ -1,0 +1,10 @@
+{
+  "final_best_method": "adjusted_cosine",
+  "final_best_beta": 40,
+  "final_best_k": 40,
+  "criterion": "Within 1 percentage point of maximum validation coverage, then lowest shared RMSE, MAE, k",
+  "popularity_median": 434.0,
+  "requested_items": 810,
+  "dense_float64_bytes": 109875488,
+  "cached_score_and_count_bytes": 48029760
+}

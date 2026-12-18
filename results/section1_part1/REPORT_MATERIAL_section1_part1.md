@@ -39,7 +39,7 @@ Interpretation
 - T4: popularity is concentrated (long tail) - 10% of the movies receive 44% of the ratings, so most co-ratings
   happen on the same popular movies and agreement on them carries little information.
 - T5/T6: strict users are the most active and supply 38% of all ratings; generous users rate the least.
-  Without mean-centring, the many strict users look "dissimilar" to generous users even when they agree on order.
+  Raw cosine can conceal differences in absolute rating levels when users give proportional scores.
 - T7: the more a user rates, the lower their average (ρ = −0.21). The effect is weak per user but systematic:
   the most active fifth averages 0.26 stars below the least active fifth.
 - T8: users 1344, 3169 and 1015 all average ≈ 3.74. 1344 almost only gives 3–4 (std 0.54), 3169 is polarised
@@ -51,7 +51,7 @@ Interpretation
 No. The shape describes the pool of all ratings, not how individual users agree. In this data 57.5% of ratings
 are 4–5 stars, yet user means range from 1.00 to 4.96 (std 0.435); 6.0% of users average below 3 and 23.8%
 above 4. Users with the same mean rate largely different movies (Jaccard 0.04–0.08 in T8) and some disagree
-strongly (Q1.2). A skewed distribution mostly means people choose to watch, and rate, movies they expect to like.
+strongly (Q1.2). Self-selection may contribute to this pattern. The histogram alone cannot establish why people chose these movies.
 
 **Q1.2 - Can two users have identical averages but opposite preferences?**
 Yes. Among the 237 users whose mean is within ±0.02 of 3.738, 10,874 pairs share ≥ 10 movies;
@@ -62,15 +62,17 @@ Implications for CF: averages (or clusters built on averages) cannot identify ne
 positive scales overstates agreement; a mean-centred measure (MCS/Pearson) is needed to see the disagreement.
 
 **Q1.3 - Is a 5.0 average from two users more reliable than 4.3 from 500 users?**
-No. 12 movies have a perfect 5.0 from at most 2 ratings; the standard error s/√n is undefined for n = 1 and
-large for n = 2, and one more rating could move the mean by a whole star. 24 movies average ≈ 4.3 from ≥ 500
-ratings with a median standard error of only 0.026 stars. What we can conclude: the 4.3 movie is very likely
-liked by most viewers. What we cannot conclude: that the 5.0 movie is better - two ratings are also self-selected
-(fans) and say nothing about the wider audience. This is the same evidence problem the discount factor fixes
-for similarities.
+No. All 12 perfect-mean examples in the training data have exactly one observation. Their sample
+standard error is undefined. For two hypothetical ratings of 5 and 5, the sample standard deviation
+and estimated standard error are both zero. Two identical observations tell us very little about the
+variation among future viewers. A third rating of 2 would lower that mean to 4.
+The 24 movies averaging about 4.3 with at least 500 ratings have a median estimated standard error
+of 0.026 stars. More observations generally stabilize a mean under comparable sampling conditions.
+Self-selection can still bias either estimate. Neither average establishes which film any particular
+viewer will prefer.
 
 ## Diagnostic conclusion (for Section ONE output)
 The characteristics most likely to affect later experiments are: (1) 96.4% sparsity, so most user pairs share
-few items and similarities rest on small overlaps; (2) positive skew, which inflates raw cosine;
+few items and similarities rest on small overlaps; (2) a left-skewed distribution concentrated at high positive ratings, which can inflate raw cosine;
 (3) systematic rater bias (strict vs generous, and activity-related), which mean-centring must remove;
 (4) popularity concentration, so co-ratings are dominated by the same popular movies.

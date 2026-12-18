@@ -137,11 +137,11 @@ def theory_table(m, labels_by_k):
             imbalance_ratio=c_cluster / c_bal,                     # 1.0 = perfectly balanced
             extra_comparisons_from_imbalance=c_cluster - c_bal,
             # memory (64-bit floats)
-            mem_global_dense_MB=mb(m * m),
-            mem_global_triangle_MB=mb(c_global),
-            mem_cluster_dense_MB=mb(int((sizes.astype(np.int64) ** 2).sum())),
-            mem_cluster_triangle_MB=mb(c_cluster),
-            mem_cluster_dense_if_balanced_MB=mb(int((bal.astype(np.int64) ** 2).sum())),
+            mem_global_dense_MiB=mb(m * m),
+            mem_global_triangle_MiB=mb(c_global),
+            mem_cluster_dense_MiB=mb(int((sizes.astype(np.int64) ** 2).sum())),
+            mem_cluster_triangle_MiB=mb(c_cluster),
+            mem_cluster_dense_if_balanced_MiB=mb(int((bal.astype(np.int64) ** 2).sum())),
         ))
     return pd.DataFrame(rows)
 
@@ -321,7 +321,7 @@ def main():
     ext = extreme_partition_example(m, K_SEL)
     ext.to_csv(OUT / "Q3_11_same_K_different_partitions.csv", index=False)
     print("\nTheory:\n", th[["K", "C_global", "C_cluster", "reduction_pct", "reduction_factor",
-                             "imbalance_ratio", "mem_global_dense_MB", "mem_cluster_dense_MB"]].round(3).to_string(index=False))
+                             "imbalance_ratio", "mem_global_dense_MiB", "mem_cluster_dense_MiB"]].round(3).to_string(index=False))
 
     # ---------------- OFFLINE stage (measured) -------------------------------
     print("\nOffline: global all-pairs similarity table ...", flush=True)
@@ -336,7 +336,7 @@ def main():
 
     off_rows = [dict(K=0, system="global", kmeans_seconds=0.0, block_build_seconds=0.0,
                      similarity_seconds=t_glob, similarity_calls=m,
-                     pairs_evaluated=m * (m - 1), stored_MB=glob_bytes / 1024 ** 2)]
+                     pairs_evaluated=m * (m - 1), stored_MiB=glob_bytes / 1024 ** 2)]
     for K in K_LIST:
         lab = labels_by_k[K]
         t_km, km = timed(lambda: kmeans(Z, K, seed=SEED, n_init=10))
@@ -351,7 +351,7 @@ def main():
         off_rows.append(dict(K=K, system="strict clusters", kmeans_seconds=t_km, block_build_seconds=t_blk,
                              similarity_seconds=t_sim, similarity_calls=m,
                              pairs_evaluated=int((sizes * (sizes - 1)).sum()),
-                             stored_MB=sum(T.nbytes for T in tables.values()) / 1024 ** 2))
+                             stored_MiB=sum(T.nbytes for T in tables.values()) / 1024 ** 2))
         del tables
     del S_glob
     off = pd.DataFrame(off_rows)
@@ -438,18 +438,20 @@ def main():
         #   relaxed : strict + every user's similarity to ALL users (to find its R best
         #             outsiders, Track B) + a stored list of R (similarity, user id) per user
         if key[0] == "global":
-            off_pairs, off_s, mem = sel_th.C_global, g.similarity_seconds, sel_th.mem_global_dense_MB
+            off_pairs, off_s, mem = sel_th.C_global, g.similarity_seconds, sel_th.mem_global_dense_MiB
         elif key[0] == "strict":
-            off_pairs, off_s, mem = sel_th.C_cluster, sel_off.total_offline_seconds, sel_th.mem_cluster_dense_MB
+            off_pairs, off_s, mem = sel_th.C_cluster, sel_off.total_offline_seconds, sel_th.mem_cluster_dense_MiB
         else:
             off_pairs = sel_th.C_global
             off_s = sel_off.total_offline_seconds + g.similarity_seconds
-            mem = sel_th.mem_cluster_dense_MB + mb(2 * m * key[2])
+            mem = sel_th.mem_cluster_dense_MiB + mb(2 * m * key[2])
         final.append(dict(system=name, mae=r.mae, rmse=r.rmse, coverage_pct=r.coverage_pct,
                           offline_unique_pairs=int(off_pairs),
                           online_comparisons_30_targets=int(r.online_comparisons),
                           online_seconds_30_targets=r.total_online_seconds,
-                          offline_seconds=off_s, memory_MB=mem))
+                          offline_seconds=off_s, memory_MiB=mem,
+                          offline_basis=("estimated global + clustered stages, excludes outsider extraction"
+                                         if key[0] == "relaxed" else "measured stage medians")))
     final = pd.DataFrame(final)
     final.to_csv(OUT / "R8_final_complexity_comparison.csv", index=False)
 

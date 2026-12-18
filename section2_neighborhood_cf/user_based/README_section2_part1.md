@@ -1,13 +1,15 @@
 # Section 2 Part 1 - User-based CF (Track C)
 Owner: kareem osama (222101196) - AIE425 Group 14
 
-## How to run (VS Code terminal, from the repository root `AIE425-Assignment-Group14/`)
+## How to run from the project root in the VS Code terminal
+
+Download MovieLens 1M and extract it as described in the main README before running these commands.
 ```
 pip install -r requirements.txt
-python utils/data_prep.py                                  # ONCE, only if dataset/processed/ is missing (shared, seed 425)
+python utils/data_prep.py                                  # Once to create the four shared rating splits, seed 425
 python section2_neighborhood_cf/user_based/run_section2_part1.py
 ```
-One command runs everything in the right order (about 20 seconds) and writes 35 files to `results/section2_part1/`.
+The final command runs the three case studies and writes the results to `results/section2_part1/`.
 Running it twice gives identical results (only `cs1_runtime.csv` changes, because it records wall-clock time).
 Individual steps can also be run alone, but in this order: `test_similarity.py`, `cs1_similarity_ranking.py`,
 `../significance_weighting/user_based_discount.py` (writes `best_config.json`), `cs3_neighborhood_size.py` (adds k, writes `handoff_*`),

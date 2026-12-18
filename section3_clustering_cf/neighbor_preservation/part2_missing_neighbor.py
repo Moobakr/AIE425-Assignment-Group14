@@ -61,6 +61,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "section2_neighborhood_cf" / "user_based"))
 sys.path.insert(0, str(ROOT / "utils"))
 from ubcf import Setting, load_data, item_neighbors, predict_value, top_global, score  # noqa: E402
+from metrics import pearson
 from similarity import CandidateBlock, similarity_to_all, discount  # noqa: E402
 
 OUT = ROOT / "results" / "section3_part2"
@@ -163,14 +164,14 @@ def plot_np_vs_error(per_user, path):
     fig, ax = plt.subplots(figsize=(7.5, 5), dpi=150)
     low = per_user.sort_values(["np10", "np40", "user_id"]).head(5)
     rest = per_user[~per_user.user_id.isin(low.user_id)]
-    ax.scatter(rest.np10 * 100, rest.delta_mae_strict, s=40, color=BLUE,
+    ax.scatter(rest.np10 * 100, rest.matched_delta, s=40, color=BLUE,
                edgecolors="white", linewidths=1, label="Other target users")
-    ax.scatter(low.np10 * 100, low.delta_mae_strict, s=48, color=ORANGE, edgecolors="white",
+    ax.scatter(low.np10 * 100, low.matched_delta, s=48, color=ORANGE, edgecolors="white",
                linewidths=1, label="5 lowest-NP users: " + ", ".join(map(str, low.user_id)))
     ax.axhline(0, color=GREY, linewidth=1)
     ax.legend(frameon=False, fontsize=8)
     style(ax, "Lower neighbour preservation vs. extra error from strict clustering",
-          "NP@10 (%)", "MAE(strict cluster) − MAE(global), per user")
+          "NP@10 (%)", "MAE(strict cluster) − MAE(global), matched pairs per user")
     fig.tight_layout(); fig.savefig(path); plt.close(fig)
 
 
@@ -367,6 +368,21 @@ def main():
     per_user["delta_mae_strict"] = per_user.mae_strict - per_user.mae_global
     for R in R_VALUES:
         per_user[f"delta_mae_relaxed_R{R}_vs_strict"] = per_user[f"mae_relaxed_R{R}"] - per_user.mae_strict
+    # Match every variant on the same observed requests before taking user means.
+    shared = ev.loc[all_pred]
+    per_user["n_common"] = per_user.user_id.map(shared.groupby("user_id").size()).fillna(0).astype(int)
+    for name in preds:
+        error = (shared.rating - shared[f"pred_{name}"].clip(1, 5)).abs()
+        per_user[f"matched_mae_{name}"] = per_user.user_id.map(error.groupby(shared.user_id).mean())
+    per_user["matched_delta"] = per_user.matched_mae_strict - per_user.matched_mae_global
+    changes = []
+    for R in R_VALUES:
+        delta = per_user[f"matched_mae_relaxed_R{R}"] - per_user.matched_mae_strict
+        per_user[f"matched_delta_R{R}"] = delta
+        for scope, diff in [("matched", delta), ("own", per_user[f"delta_mae_relaxed_R{R}_vs_strict"])]:
+            changes.append(dict(R=R, subset=scope, improved=int((diff < -1e-12).sum()),
+                                worse=int((diff > 1e-12).sum()), unchanged=int((diff.abs() <= 1e-12).sum())))
+    pd.DataFrame(changes).to_csv(OUT / "Q37_user_changes.csv", index=False)
     per_user.to_csv(OUT / "M3_M4_per_user_np10_and_errors.csv", index=False)
 
     # M5 + M6: five users with the lowest NP@10. Many users tie at 0, so ties are
@@ -377,19 +393,22 @@ def main():
         ["user_id", "item_id", "rating", "pred_global", "pred_strict", "used_global", "used_strict"]].copy()
     low5_pairs["abs_err_global"] = (low5_pairs.rating - low5_pairs.pred_global.clip(1, 5)).abs()
     low5_pairs["abs_err_strict"] = (low5_pairs.rating - low5_pairs.pred_strict.clip(1, 5)).abs()
+    low5_pairs["common"] = all_pred[low5_pairs.index]
     low5_pairs.to_csv(OUT / "M6_lowest5_global_vs_strict_pairs.csv", index=False)
 
     # M7: is low NP@10 associated with larger error?
-    x, y = per_user.np10, per_user.delta_mae_strict
+    x, y = per_user.np10, per_user.matched_delta
     hi_np = per_user.np10 > 0              # median NP@10 is 0, so split at 0
     m7 = pd.DataFrame({"statistic": [
         "pearson_r(NP@10, MAE_strict - MAE_global)", "spearman_rho(NP@10, MAE_strict - MAE_global)",
         "mean delta MAE, users with NP@10 = 0", "mean delta MAE, users with NP@10 > 0",
         "number of users with NP@10 = 0", "pearson_r(NP@40, MAE_strict - MAE_global)",
         "pearson_r(NP@10, MAE_strict)"],
-        "value": [np.corrcoef(x, y)[0, 1], np.corrcoef(x.rank(), y.rank())[0, 1],
+        "value": [pearson(x, y), pearson(x.rank(), y.rank()),
                   y[~hi_np].mean(), y[hi_np].mean(), int((~hi_np).sum()),
-                  np.corrcoef(per_user.np40, y)[0, 1], np.corrcoef(x, per_user.mae_strict)[0, 1]]})
+                  pearson(per_user.np40, y), pearson(x, per_user.matched_mae_strict)]})
+    m7["subset"] = "matched"
+    m7["n_common"] = len(shared)
     m7.to_csv(OUT / "M7_np10_vs_error.csv", index=False)
 
     # ---- Q3.5: outsiders more similar than insiders --------------------------
@@ -435,14 +454,14 @@ def main():
     pd.set_option("display.width", 220)
     print(f"\nAverage NP@10 (K={K}): {per_user.np10.mean():.3f}   min {per_user.np10.min():.1f}  max {per_user.np10.max():.1f}")
     print("\nLowest-5 NP@10 users:\n", low5[["user_id", "activity", "n_train", "cluster", "cluster_size", "np10", "np40",
-                                             "mae_global", "mae_strict", "coverage_strict"]].round(3).to_string(index=False))
+                                             "matched_mae_global", "matched_mae_strict", "coverage_strict"]].round(3).to_string(index=False))
     print("\nM7:\n", m7.round(3).to_string(index=False))
     print("\nM9:\n", summary[["variant", "n_predicted", "coverage_pct", "mae", "rmse", "mae_common", "rmse_common",
                              "avg_np10", "online_similarity_comparisons", "online_reduction_vs_global_pct",
                              "sim_seconds_online", "pred_seconds"]].round(4).to_string(index=False))
     for R in R_VALUES:
-        c = per_user[f"delta_mae_relaxed_R{R}_vs_strict"]
-        print(f"R={R}: users improved {int((c < -1e-12).sum())}, worse {int((c > 1e-12).sum())}, unchanged {int((c.abs() <= 1e-12).sum())}")
+        c = per_user[f"matched_delta_R{R}"]
+        print(f"R={R}: matched users improved {int((c < -1e-12).sum())}, worse {int((c > 1e-12).sum())}, unchanged {int((c.abs() <= 1e-12).sum())}")
     print("\nNP@10 by K:\n", np_by_k.round(3).to_string(index=False))
 
 

@@ -28,12 +28,12 @@
   },
   "Q3_12_break_even": {
     "K": 15,
-    "clustering_setup_seconds": 0.8580345390000161,
-    "online_similarity_saving_per_target_seconds": 0.00263065286666612,
-    "break_even_target_requests": 326.1679067855961,
-    "offline_global_table_seconds": 11.980289034000009,
-    "offline_cluster_table_plus_setup_seconds": 2.332350501999997,
-    "per_call_overhead_ms": 0.0694628466665866
+    "clustering_setup_seconds": 1.6320482000010088,
+    "online_similarity_saving_per_target_seconds": 0.002678130000519256,
+    "break_even_target_requests": 609.3984234090858,
+    "offline_global_table_seconds": 18.748512300022412,
+    "offline_cluster_table_plus_setup_seconds": 3.397396399988793,
+    "per_call_overhead_ms": 0.08744699996896088
   },
   "global_dense_matrix_bytes_measured": 291852800
 }

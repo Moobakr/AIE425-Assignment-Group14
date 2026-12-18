@@ -38,15 +38,20 @@ def main():
     V = Setting("val", d["train_fit"], d["val"], tids)
 
     # ---- tasks 1-2: k sweep --------------------------------------------------------
-    res, rows = {}, []
+    res, rows, predictions = {}, [], []
     for setting in (V, S):
         for m in METHODS:
             res[(setting.name, m)] = r = run_config(setting, m, beta[m], "discount", ks=KS)
             for k in KS:
-                sc = score(setting.ev_r, r["raw"][k])
+                raw = r["raw"][k]
+                predictions.append(setting.ev[["user_id", "item_id", "rating"]].assign(
+                    setting=setting.name, method=m, beta=beta[m], k=k,
+                    pred_raw=raw, pred_clipped=np.clip(raw, 1, 5), n_used=r["n_used"][k]))
+                sc = score(setting.ev_r, raw)
                 rows.append(dict(setting=setting.name, method=m, beta=beta[m], k=k, **sc,
                                  mean_neighbors_used=float(r["n_used"][k].mean()),
                                  pct_pairs_with_fewer_than_k_neighbors=100 * float((r["n_used"][k] < k).mean())))
+    pd.concat(predictions).to_csv(RESULTS / "cs3_predictions.csv", index=False)
     sweep = pd.DataFrame(rows)
     sweep.to_csv(RESULTS / "cs3_k_sweep.csv", index=False)
     print(sweep.round(4).to_string(index=False))

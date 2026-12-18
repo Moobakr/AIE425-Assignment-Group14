@@ -4,3 +4,32 @@ __pycache__/
 venv/
 .vscode/
 .DS_Store
+
+# Local MovieLens input and regenerated ratings
+dataset/ml-1m/
+dataset/processed/*.csv
+!dataset/processed/target_users.csv
+*.dat
+*.zip
+
+# Full local evidence tables. Public copies exclude observed labels and timestamps.
+/results/section1_part2/T2_counterexample_ratings.csv
+/results/section2_part1/cs1_predictions_test.csv
+/results/section2_part1/cs2_examples.csv
+/results/section2_part1/cs2_predictions.csv
+/results/section2_part1/cs3_predictions.csv
+/results/section2_part1/handoff_best_user_based_predictions_test.csv
+/results/section2_part1/handoff_mcs_user_based_predictions_test.csv
+/results/section2_part2/baseline_disagreements.csv
+/results/section2_part2/handoff_best_item_based_predictions_test.csv
+/results/section2_part2/largest_disagreements.csv
+/results/section2_part2/paired_predictions.csv
+/results/section2_part2/prediction_evidence.csv
+/results/section2_part2/section2_comparison.csv
+/results/section2_part2/test_predictions.csv
+/results/section2_part2/val_predictions.csv
+/results/section3_part1/handoff_predictions_clustered_vs_global_test.csv
+/results/section3_part2/M6_lowest5_global_vs_strict_pairs.csv
+/results/section3_part2/M6_test_predictions_all_variants.csv
+/results/section3_part4/confidence_record.csv
+/results/section3_part4/R9_aligned_predictions.csv

@@ -90,6 +90,7 @@ def main():
 
     # ---- tasks 3-4: neighbour replacement ----------------------------------------
     rep = []
+    rankings = []
     for u in tids:
         r = S.t_row[u]
         for m in METHODS:
@@ -97,10 +98,15 @@ def main():
             before = set(b0[0].tolist())
             for beta in BETAS:
                 a1 = top_global(*S.weighted(m, r, beta), K)
+                for rank, (v, weight, count) in enumerate(zip(*a1), 1):
+                    rankings.append(dict(target_user=u, method=m, beta=beta, rank=rank,
+                                         neighbor=S.rm.user_ids[v], n_common=int(count),
+                                         similarity=S.sim(m, r)[0][v], weight=weight))
                 rep.append(dict(target_user=u, method=m, beta=beta,
                                 pct_replaced=100 * (K - len(before & set(a1[0].tolist()))) / K,
                                 mean_overlap_before=float(b0[2].mean()), mean_overlap_after=float(a1[2].mean()),
                                 mean_sim_before=float(b0[1].mean()), mean_discounted_sim_after=float(a1[1].mean())))
+    pd.DataFrame(rankings).to_csv(RESULTS / "cs2_discounted_top10.csv", index=False)
     rep = pd.DataFrame(rep)
     rep.to_csv(RESULTS / "cs2_neighbor_replacement_per_user.csv", index=False)
     rep_s = rep.groupby(["method", "beta"]).agg(
@@ -112,11 +118,18 @@ def main():
 
     # ---- tasks 5-6: beta sweep (k = 10) -------------------------------------------
     configs = [("discount", None)] + [("discount", b) for b in BETAS] + [("hard", b) for b in BETAS]
+    prediction_rows = []
     results = {}      # (setting name, method, mode, beta) -> raw predictions (k=10)
     for setting in (V, S):
         for m in METHODS:
             for mode, beta in configs:
-                results[(setting.name, m, mode, beta)] = run_config(setting, m, beta, mode, ks=[K])["raw"][K]
+                run = run_config(setting, m, beta, mode, ks=[K])
+                raw = run["raw"][K]
+                results[(setting.name, m, mode, beta)] = raw
+                prediction_rows.append(setting.ev[["user_id", "item_id", "rating"]].assign(
+                    setting=setting.name, method=m, mode=mode, beta=beta or "none", k=K,
+                    pred_raw=raw, pred_clipped=np.clip(raw, 1, 5), n_used=run["n_used"][K]))
+    pd.concat(prediction_rows).to_csv(RESULTS / "cs2_predictions.csv", index=False)
     rows = []
     for setting in (V, S):
         for m in METHODS:
@@ -267,7 +280,7 @@ def main():
         ax.plot(range(1, 5), sub.coverage_pct, marker="o", markersize=7, linewidth=2, color=COLORS[m],
                 label=METHOD_NAMES[m], markeredgecolor="white")
     ax.set_xticks(range(1, 5)); ax.set_xticklabels([str(b) for b in BETAS]); ax.legend(frameon=False, fontsize=8, loc="lower left")
-    style_axes(ax, "Supplementary 'hard' variant: coverage when neighbours need |P| >= β", "β", "test coverage (%)")
+    style_axes(ax, "Coverage with a hard overlap cutoff", "β", "test coverage (%)")
     fig.tight_layout(); fig.savefig(RESULTS / "cs2_fig_hard_variant_coverage.png", dpi=200); plt.close(fig)
     print("CS2 done ->", RESULTS)
 

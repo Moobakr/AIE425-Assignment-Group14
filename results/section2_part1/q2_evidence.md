@@ -1,3 +1,5 @@
+Group 14 | Mohamed Waleed (222101448), Mohamed AbuBakr Ali (222101295), Kareem Osama (222101196)
+
 # Evidence for Q2.1 - Q2.8 (all numbers produced by question_evidence.py / earlier scripts)
 
 ## Q2.1  raw cosine near +1 but Pearson strongly negative

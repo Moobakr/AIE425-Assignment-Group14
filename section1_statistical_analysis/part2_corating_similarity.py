@@ -28,6 +28,7 @@ Missing ratings are NEVER treated as zero ratings. Internally the matrix stores
 "both users rated this item" mask, so empty cells never enter a formula.
 """
 
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -37,6 +38,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "utils"))
+from metrics import pearson as correlation
+
 DATA = ROOT / "dataset" / "processed"
 OUT = ROOT / "results" / "section1_part2"
 
@@ -166,21 +170,21 @@ def overlap_summary(eligible):
 def pick_low_overlap_high_cosine(eligible, n=10):
     """T2: highest cosine among low-overlap pairs, at most one pair per target."""
     low = eligible[(eligible.overlap_group == "low") & (eligible.raw_cosine >= HIGH_COSINE)]
-    low = low.sort_values(["raw_cosine", "jaccard"], ascending=[False, True])
+    low = low.sort_values(["raw_cosine", "jaccard", "target_user", "neighbor"], ascending=[False, True, True, True])
     return low.drop_duplicates("target_user").head(n)
 
 
 def pick_high_overlap_same_targets(eligible, targets_used):
     """T3: for the same targets, the neighbour with the LARGEST overlap."""
     sub = eligible[eligible.target_user.isin(targets_used)]
-    return sub.sort_values("n_common", ascending=False).drop_duplicates("target_user")
+    return sub.sort_values(["n_common", "target_user", "neighbor"], ascending=[False, True, True]).drop_duplicates("target_user")
 
 
 def cosine_jaccard_relation(eligible):
     """T6: do high cosine and high Jaccard occur together?"""
     cos, jac = eligible.raw_cosine, eligible.jaccard
-    pearson = np.corrcoef(cos, jac)[0, 1]
-    spearman = np.corrcoef(cos.rank(), jac.rank())[0, 1]
+    pearson = correlation(cos, jac)
+    spearman = correlation(cos.rank(), jac.rank())
     cos_hi = cos >= cos.quantile(0.90)
     jac_hi = jac >= jac.quantile(0.90)
     table = pd.crosstab(cos_hi.rename("cosine_top10pct"), jac_hi.rename("jaccard_top10pct"))
@@ -201,7 +205,7 @@ def pick_agreement_low_overlap(eligible, n=10):
     common items are a tiny part of their histories (Jaccard <= 0.05)."""
     cand = eligible[(eligible.n_common >= 5) & (eligible.mad_common <= AGREE_MAD)
                     & (eligible.jaccard <= LOW_JACCARD)]
-    cand = cand.sort_values(["mad_common", "jaccard"]).drop_duplicates("target_user")
+    cand = cand.sort_values(["mad_common", "jaccard", "target_user", "neighbor"]).drop_duplicates("target_user")
     return cand.head(n), len(eligible[(eligible.n_common >= 5) & (eligible.mad_common <= AGREE_MAD)
                                       & (eligible.jaccard <= LOW_JACCARD)])
 
@@ -210,7 +214,7 @@ def pair_ratings_table(train, u, v):
     """Side-by-side ratings of u and v on their co-rated items (for the report)."""
     a = train[train.user_id == u][["item_id", "rating", "timestamp"]]
     b = train[train.user_id == v][["item_id", "rating"]]
-    m = a.merge(b, on="item_id", suffixes=("_u", "_v")).sort_values("timestamp")
+    m = a.merge(b, on="item_id", suffixes=("_u", "_v")).sort_values(["timestamp", "item_id"])
     return m.assign(user_u=u, user_v=v)[["user_u", "user_v", "item_id", "rating_u", "rating_v", "timestamp"]]
 
 
@@ -301,7 +305,7 @@ def main():
         mean_common=("n_common", "mean"), max_common=("n_common", "max"),
         low_overlap_pairs=("overlap_group", lambda s: (s == "low").sum()),
         high_overlap_pairs=("overlap_group", lambda s: (s == "high").sum()),
-    ).reset_index().sort_values("n_train")
+    ).reset_index().sort_values(["n_train", "target_user"])
     per_target.to_csv(OUT / "T1_per_target_summary.csv", index=False)
 
     dist = pairs.n_common.describe(percentiles=[.1, .25, .5, .75, .9, .99]).to_frame("n_common")
@@ -315,15 +319,19 @@ def main():
     # T2 / T3 / T4: counterexamples with Jaccard
     t2 = pick_low_overlap_high_cosine(eligible)
     t2.to_csv(OUT / "T2_low_overlap_high_cosine.csv", index=False)
-    t3 = pick_high_overlap_same_targets(eligible, t2.target_user.head(5))
+    high = eligible[eligible.n_common >= HIGH_MIN]
+    paired = t2[t2.target_user.isin(high.target_user)].head(5)
+    if len(paired) < 5:
+        raise ValueError("Need five targets with both low and high overlap")
+    t3 = pick_high_overlap_same_targets(high, paired.target_user)
     t3.to_csv(OUT / "T3_high_overlap_same_targets.csv", index=False)
-    comparison = t2.head(5).merge(t3, on="target_user", suffixes=("_low", "_high"))
+    comparison = paired.merge(t3, on="target_user", suffixes=("_low", "_high"))
     comparison[["target_user", "neighbor_low", "n_common_low", "raw_cosine_low", "jaccard_low",
                 "neighbor_high", "n_common_high", "raw_cosine_high", "jaccard_high"]] \
         .to_csv(OUT / "T4_low_vs_high_overlap_comparison.csv", index=False)
 
     details = pd.concat([pair_ratings_table(train, r.target_user, r.neighbor)
-                         for r in t2.head(5).itertuples()])
+                         for r in paired.itertuples()])
     details.to_csv(OUT / "T2_counterexample_ratings.csv", index=False)
 
     # T5: scatter plot
