@@ -3,6 +3,16 @@ AIE425 Intelligent Recommender Systems - Fall 2026/27 - Assignment 1
 Group 14 - Track C - Section 3 Part 1: clustering core (all written by hand with NumPy)
 Author: kareem osama (222101196)
 
+Contents
+  user_features   X_u = [mean rating, log(1 + n_u), std of ratings]   (training ratings only)
+  zscore_fit / zscore_apply   z = (x - mu) / sigma   (mu, sigma = POPULATION mean / std, 1/N)
+  kmeans          Lloyd's algorithm (Lecture 10): initialise K centroids, assign to the nearest
+                  centroid (Euclidean), recompute centroids, repeat until no label changes;
+                  several random restarts, keep the lowest WCSS
+  wcss            J = sum_j sum_{x in C_j} ||x - mu_j||^2
+  silhouette      s(i) = (b(i) - a(i)) / max(a(i), b(i)) computed EXACTLY on all users
+Conventions: natural log; std uses 1/N (population); a cluster with a single user has s = 0.
+Empty clusters (rare) are re-seeded with the point farthest from its centroid.
 """
 import numpy as np
 
@@ -40,7 +50,10 @@ def wcss(X, labels, centroids):
 
 
 def kmeans(X, K, seed=425, n_init=10, max_iter=300, init=None):
-   
+    """K-means (Lloyd). Returns dict(labels, centroids, wcss, n_iter, converged, restarts_wcss).
+    init: optional (K x d) array of starting centroids (used to reproduce lecture examples);
+          otherwise each restart picks K distinct users at random (rng seeded with `seed`).
+    Ties in the nearest-centroid test go to the lowest centroid index."""
     rng = np.random.default_rng(seed)
     best, restarts = None, []
     for r in range(1 if init is not None else n_init):
@@ -71,7 +84,9 @@ def kmeans(X, K, seed=425, n_init=10, max_iter=300, init=None):
 
 
 def silhouette_all(X, labels_by_k, chunk=400):
-   
+    """Exact silhouette for several clusterings at once.
+    labels_by_k: dict K -> label array. Returns dict K -> (mean silhouette, per-point silhouette).
+    Distances are computed in chunks of rows (no N x N matrix is stored) and reused for every K."""
     N = len(X)
     sq = (X ** 2).sum(axis=1)
     onehot, sizes = {}, {}
@@ -100,7 +115,8 @@ def silhouette_all(X, labels_by_k, chunk=400):
 
 
 def elbow_k(ks, wcss_values):
-  
+    """Elbow by the 'largest distance to the chord' rule: normalise K and WCSS to [0,1],
+    draw the line from the first to the last point, return the K whose point is farthest below it."""
     x = (np.array(ks, float) - ks[0]) / (ks[-1] - ks[0])
     y = (np.array(wcss_values, float) - min(wcss_values)) / (max(wcss_values) - min(wcss_values))
     chord = y[0] + (y[-1] - y[0]) * x

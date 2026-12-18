@@ -84,7 +84,7 @@ def benchmark(st, cfg, item_cfg):
     for r in cfg["R_values"]:
         candidates = {}
         for u in targets:
-            outside = cost.outside_top_r(global_scores[u][0], labels, u, r)
+            outside = cost.outside_top_r(*global_scores[u], labels, u, r)
             ids = np.concatenate([blocks[labels[u]].rows, outside])
             candidates[u] = cost.CandidateBlock(st.rm, ids)
         run(f"relaxed_R{r}", candidates)

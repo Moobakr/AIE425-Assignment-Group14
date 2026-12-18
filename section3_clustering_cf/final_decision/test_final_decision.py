@@ -22,6 +22,15 @@ class DecisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(y, pred.assign(b=[np.nan, 2., np.nan]))
 
+    def test_outside_ties(self):
+        from ubcf import outside_top_r
+        scores = np.array([np.nan, .99, .8, .8, .8, .9, 0., -.1, np.nan])
+        counts = np.array([0, 30, 4, 8, 8, 2, 99, 99, 99])
+        labels = np.array([0, 0, 1, 1, 2, 1, 2, 2, 2])
+        # Higher similarity, then more overlap, then smaller user index.
+        np.testing.assert_array_equal(outside_top_r(scores, counts, labels, 0, 2), [5, 3])
+        np.testing.assert_array_equal(outside_top_r(scores, counts, labels, 0, 9), [5, 3, 4, 2])
+
     def test_priority(self):
         table = pd.DataFrame(dict(n_predicted=[9, 10, 10], common_rmse=[.1, .3, .4],
                                   common_mae=[.1, .2, .2], comparisons=[1, 5, 3]))

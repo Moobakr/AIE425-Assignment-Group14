@@ -4,7 +4,9 @@ Group 14 - Track C - Section 3 Part 1 (step 2): clustered CF vs global CF  + evi
 Author: kareem osama (222101196)
 
 Clustered CF: for a target user u in cluster c, the candidate neighbours are ONLY the other users of
-cluster c. 
+cluster c.  Everything else is identical to global CF (same data: train_full -> test.csv, mean-centered
+cosine, discount beta=20, neighbourhood size k=40, per-item neighbours, positive similarity, clip [1,5]).
+Run cs31_run_kmeans.py first.  Outputs -> results/section3_part1/
 """
 import json
 import sys
@@ -21,16 +23,19 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "section2_neighborhood_cf" / "user_based"))
-from ubcf import (Setting, load_data, item_neighbors, predict_value, run_config, score, style_axes, INK)  # noqa: E402
+from ubcf import (Setting, load_data, item_neighbors, predict_value, run_config, score, top_global, style_axes, INK)  # noqa: E402
 from similarity import CandidateBlock, discount, similarity_to_all  # noqa: E402
 
 OUT = ROOT / "results" / "section3_part1"
-METHOD, BETA, KNN = "mcs", 20, 40
+METHOD = "mcs"
 BLUE, ORANGE = "#257de0", "#f47230"
 REPEATS = 3
 
 
 def main():
+    best = json.loads((ROOT / "results/section2_part1/best_config.json").read_text())
+    selected = best["per_method"][METHOD]
+    BETA, KNN = selected["beta"], selected["k"]
     d = load_data()
     st = Setting("final", d["train_full"], d["test"], d["target_users"].user_id)
     rm, N = st.rm, len(st.ev)
@@ -139,13 +144,13 @@ def main():
         same = (lab == lab[r]); same[r] = False
         other = (lab != lab[r])
         okp = same & ~np.isnan(p_all); oks = same & ~np.isnan(s_all); oko = other & ~np.isnan(s_all)
-        top40 = np.argsort(-np.nan_to_num(discount(s_all, n_all, BETA), nan=-9))[:KNN]
+        top40 = top_global(discount(s_all, n_all, BETA), n_all, KNN)[0]
         ev_rows.append(dict(user_id=u, cluster=int(lab[r]), activity=d["target_users"].set_index("user_id").activity[u],
                             n_same_cluster=int(same.sum()), n_pcc_defined_same=int(okp.sum()),
                             pct_negative_pcc_same=100 * float((p_all[okp] < 0).mean()) if okp.any() else np.nan,
                             mean_mcs_same=float(s_all[oks].mean()), mean_mcs_other=float(s_all[oko].mean()),
                             pct_same_cluster_mcs_above_0_5=100 * float((s_all[oks] > .5).mean()),
-                            pct_global_top40_in_same_cluster=100 * float(same[top40].mean())))
+                            **{f"pct_global_top{KNN}_in_same_cluster": 100 * float(same[top40].mean())}))
     ev = pd.DataFrame(ev_rows); ev.to_csv(OUT / "cs31_evidence_same_cluster_similarity.csv", index=False)
     print("\nEvidence (selected K=%d), mean over 30 targets:" % k_sel)
     print(ev.drop(columns=["user_id", "cluster", "activity"]).mean().round(3).to_string())

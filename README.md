@@ -144,8 +144,8 @@ Section 2 Part 2 reads the saved Part 1 user predictions, configuration and neig
 summary. See [the item-based analysis](results/section2_part2/REPORT_MATERIAL_section2_part2.md)
 for the ranking convention and results. The final comparison can use
 `results/section2_part2/best_comparison.csv` and `best_config.json`. `section2_comparison.csv` and
-`handoff_best_item_based_predictions_test.csv` are in `results/section2_part2/public/` until
-`utils/restore_results.py` restores the full tables into the same directory.
+`handoff_best_item_based_predictions_test.csv` have public copies in `results/section2_part2/public/`.
+`utils/restore_results.py` reconstructs the full tables in `results/section2_part2/`.
 
 Section 3 Part 4 checks the Section 2 handoffs, selected cluster labels, Part 2 predictions and
 Part 3 cost table. It benchmarks all six configurations on the same machine, with three runs per
@@ -155,4 +155,6 @@ decision, measured runtime and storage assumptions. Timings vary by machine.
 
 Shared code used across tracks: `section2_neighborhood_cf/user_based/similarity.py` and `ubcf.py`
 (raw cosine, mean-centred cosine, Pearson, discounting, prediction; `CandidateBlock` restricts the
-neighbour search to one cluster) and `utils/metrics.py`.
+neighbour search to one cluster) and `utils/metrics.py`. Section 3 Parts 2–4 use the same
+`outside_top_r` function. It ranks positive outside similarities by score, then larger
+co-rating count, then smaller user ID.

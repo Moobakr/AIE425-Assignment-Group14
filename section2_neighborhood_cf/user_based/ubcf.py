@@ -109,6 +109,15 @@ def top_global(w, n, k=K_TOP):
     return idx, w[idx], n[idx]
 
 
+def outside_top_r(w, n, labels, u_row, R):
+    """O_R(u): the R users outside u's cluster with the largest positive DS.
+    Ties follow the group rule: larger number of co-rated items n, then the
+    smaller row index (deterministic)."""
+    outside = np.flatnonzero((labels != labels[u_row]) & (w > 0))
+    order = np.lexsort((outside, -n[outside], -w[outside]))[:R]
+    return outside[order]
+
+
 def item_neighbors(rm, w, n, i_col, kmax):
     """Neighbours for predicting item i: users who rated i with positive similarity,
     best first (at most kmax).  Returns (user rows, similarities, their ratings of i)."""

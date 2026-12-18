@@ -44,6 +44,8 @@ class PipelineTests(unittest.TestCase):
 
     def test_example_order(self):
         pairs = read("section1_part2", "T1_all_target_pairs")
+        qualifying = (pairs.n_common >= 5) & (pairs.mad_common <= 0.5) & (pairs.jaccard <= 0.05)
+        self.assertEqual(qualifying.sum(), read("section1_part2", "T7_count").value.item())
         selected = read("section1_part2", "T3_high_overlap_same_targets")
         self.assertEqual(selected.target_user.nunique(), 5)
         self.assertTrue((selected.n_common >= 50).all())
@@ -92,6 +94,18 @@ class PipelineTests(unittest.TestCase):
             sizes = np.bincount(ids).astype(np.int64)
             self.assertEqual(theory.loc[row.K,"C_cluster"], (sizes*(sizes-1)//2).sum())
             self.assertAlmostEqual(theory.loc[row.K,"mem_cluster_dense_MiB"], 8*(sizes**2).sum()/2**20)
+
+    def test_preservation(self):
+        users = read("section3_part2", "M3_M4_per_user_np10_and_errors").set_index("user_id")
+        neighbors = read("section3_part2", "M1_M2_global_top10_with_clusters")
+        self.assertFalse(neighbors.duplicated(["target_user", "neighbor"]).any())
+        self.assertTrue((neighbors.groupby("target_user").size() == 10).all())
+        same = neighbors.target_cluster == neighbors.neighbor_cluster
+        np.testing.assert_allclose(same.groupby(neighbors.target_user).mean().loc[users.index],
+                                   users.np10)
+        evidence = read("section3_part1", "cs31_evidence_same_cluster_similarity").set_index("user_id")
+        np.testing.assert_allclose(evidence.loc[users.index, "pct_global_top40_in_same_cluster"],
+                                   100 * users.np40)
 
     def test_matched_errors(self):
         ev = read("section3_part2", "M6_test_predictions_all_variants")

@@ -59,7 +59,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "section2_neighborhood_cf" / "user_based"))
 sys.path.insert(0, str(ROOT / "section3_clustering_cf" / "kmeans"))
 sys.path.insert(0, str(ROOT / "utils"))
-from ubcf import Setting, load_data, item_neighbors, predict_value, score  # noqa: E402
+from ubcf import outside_top_r, Setting, load_data, item_neighbors, predict_value, score  # noqa: E402
 from similarity import CandidateBlock, similarity_to_all, discount  # noqa: E402
 from kmeans_core import kmeans, user_features, zscore_fit, zscore_apply  # noqa: E402
 
@@ -236,14 +236,6 @@ def online_run(st, cand_blocks, beta, k):
     return dict(raw=raw, W=W, sim_seconds=sim_t, pred_seconds=pred_t, online_comparisons=comps)
 
 
-def outside_top_r(w, labels, u_row, R):
-    """Track B's rule: the R users OUTSIDE u's cluster with the largest positive DS
-    (ties -> smaller row index)."""
-    outside = np.flatnonzero((labels != labels[u_row]) & (w > 0))
-    order = np.lexsort((outside, -w[outside]))[:R]
-    return outside[order]
-
-
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
@@ -378,7 +370,7 @@ def main():
         if K == K_SEL:
             for R in R_VALUES:
                 cand = {r: CandidateBlock(rm, np.concatenate([np.flatnonzero(lab == lab[r]),
-                                                              outside_top_r(G[r][0], lab, r, R)]))
+                                                              outside_top_r(*G[r], lab, r, R)]))
                         for r in targets}
                 runs[("relaxed", K, R)] = online_run(st, cand, BETA, KNN)
         print(f"  K={K} done", flush=True)

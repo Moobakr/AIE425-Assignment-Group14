@@ -71,7 +71,7 @@ def test_real_data():
     labs = {5: kmeans(sub, 5)["labels"], 12: kmeans(sub, 12)["labels"]}
     fast = silhouette_all(sub, labs, chunk=64)
     diffs = [abs(fast[K][0] - slow_silhouette(sub, list(labs[K]))) for K in labs]
-    oks = max(diffs) < 1e-9
+    oks = all(np.isfinite(diff) and diff < 1e-9 for diff in diffs)
     print(f"  silhouette fast vs slow, largest difference {max(diffs):.2e}")
     a, b = kmeans(Z, 10), kmeans(Z, 10)
     okd = np.array_equal(a["labels"], b["labels"]) and min(a["restarts_wcss"]) == a["wcss"]
@@ -85,4 +85,6 @@ if __name__ == "__main__":
     a = test_lecture_examples()
     print("Tests C/D/E - real data")
     b = test_real_data()
-    print("ALL PASSED" if a and b else "SOMETHING FAILED")
+    if not (a and b):
+        raise SystemExit("SOMETHING FAILED")
+    print("ALL PASSED")

@@ -60,7 +60,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "section2_neighborhood_cf" / "user_based"))
 sys.path.insert(0, str(ROOT / "utils"))
-from ubcf import Setting, load_data, item_neighbors, predict_value, top_global, score  # noqa: E402
+from ubcf import outside_top_r, Setting, load_data, item_neighbors, predict_value, top_global, score  # noqa: E402
 from metrics import pearson
 from similarity import CandidateBlock, similarity_to_all, discount  # noqa: E402
 
@@ -91,15 +91,6 @@ def neighbor_preservation(top_rows, labels, u_row):
     """NP@10 = |N10(u) ∩ C(u)| / 10.  Returns (NP, boolean array 'in same cluster')."""
     same = labels[top_rows] == labels[u_row]
     return same.sum() / TOP, same
-
-
-def outside_top_r(w, n, labels, u_row, R):
-    """O_R(u): the R users outside u's cluster with the largest positive DS.
-    Ties follow the group rule: larger number of co-rated items n, then the
-    smaller row index (deterministic)."""
-    outside = np.flatnonzero((labels != labels[u_row]) & (w > 0))
-    order = np.lexsort((outside, -n[outside], -w[outside]))[:R]
-    return outside[order]
 
 
 def restrict(w, allowed_rows):

@@ -3,7 +3,14 @@ AIE425 Intelligent Recommender Systems - Fall 2026/27 - Assignment 1
 Group 14 - Track C - Section 3 Part 1 (step 1): cluster the users with K-means
 Author: kareem osama (222101196)
 
-
+Features (training ratings only = train_full.csv): mean rating, log(1+n_u), std of ratings,
+Z-scored with population mean/std.  K in {5,10,15,20,30,50}; for each K: WCSS, mean silhouette
+(EXACT, all users), cluster sizes.  Selection rule (fixed BEFORE looking at results):
+  1. elbow K   = K farthest from the chord of the normalised WCSS curve
+  2. silhouette K = K with the highest mean silhouette
+  3. if they agree choose it; otherwise choose the K with the highest silhouette among K >= elbow K
+Outputs -> results/section3_part1/
+Run: python section3_clustering_cf/kmeans/cs31_run_kmeans.py
 """
 import json
 import sys
