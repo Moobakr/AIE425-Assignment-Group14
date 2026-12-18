@@ -61,5 +61,5 @@ Recommendation: MCS, beta = 20, k = 40 (test MAE 0.69, RMSE 0.89, coverage 100%)
 ## 6. Limitations to state honestly
 30 target users / 1,239 test pairs; k = 40 is the edge of the tested grid; beta chosen on a validation split that uses a smaller training matrix (64%) than the final setting (80%); the "hard" variant is supplementary and not part of the specified DS rule; no statistical significance tests were run.
 
-## 7. Suggested AI-assistance acknowledgement
-"Claude (Anthropic) was used to explain the course methods, help design and write the Python code for the user-based CF experiments, and review the results. All experiments were run by the author, who is responsible for the code and its interpretation."
+## 7. AI assistance
+Anthropic’s Claude helped Track C design, implement, test and explain the user-based CF experiments and review the results. OpenAI Codex assisted with integration, verification and reporting. The full acknowledgment appears on page 30 of the report.

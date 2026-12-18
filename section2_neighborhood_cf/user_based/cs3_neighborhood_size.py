@@ -2,6 +2,17 @@
 AIE425 Intelligent Recommender Systems - Fall 2026/27 - Assignment 1
 Group 14 - Track C - Section 2 Part 1, Case study 3: Neighbourhood Size vs Prediction Quality
 Author: kareem osama (222101196)
+
+Needs results/section2_part1/best_config.json (written by user_based_discount.py).
+Tasks covered:
+  1-2  best configuration of each measure (beta chosen in CS2) repeated for k in {5,10,20,40};
+       MAE, RMSE, coverage, neighbours actually used        -> cs3_k_sweep.csv
+  3    users whose accuracy gets worse as k grows            -> cs3_users_worse_with_larger_k.csv
+  4    do more neighbours always give more evidence?         -> cs3_evidence_by_k.csv, cs3_evidence_by_eligible_raters.csv
+  5    recommended k (rule fixed in advance, VALIDATION data): smallest k whose validation RMSE is
+       within 0.5% of the best validation RMSE over k.
+Also writes the hand-off files for the other tracks (handoff_*).
+Run:  python cs3_neighborhood_size.py
 """
 import json
 
@@ -27,15 +38,20 @@ def main():
     V = Setting("val", d["train_fit"], d["val"], tids)
 
     # ---- tasks 1-2: k sweep --------------------------------------------------------
-    res, rows = {}, []
+    res, rows, predictions = {}, [], []
     for setting in (V, S):
         for m in METHODS:
             res[(setting.name, m)] = r = run_config(setting, m, beta[m], "discount", ks=KS)
             for k in KS:
-                sc = score(setting.ev_r, r["raw"][k])
+                raw = r["raw"][k]
+                predictions.append(setting.ev[["user_id", "item_id", "rating"]].assign(
+                    setting=setting.name, method=m, beta=beta[m], k=k,
+                    pred_raw=raw, pred_clipped=np.clip(raw, 1, 5), n_used=r["n_used"][k]))
+                sc = score(setting.ev_r, raw)
                 rows.append(dict(setting=setting.name, method=m, beta=beta[m], k=k, **sc,
                                  mean_neighbors_used=float(r["n_used"][k].mean()),
                                  pct_pairs_with_fewer_than_k_neighbors=100 * float((r["n_used"][k] < k).mean())))
+    pd.concat(predictions).to_csv(RESULTS / "cs3_predictions.csv", index=False)
     sweep = pd.DataFrame(rows)
     sweep.to_csv(RESULTS / "cs3_k_sweep.csv", index=False)
     print(sweep.round(4).to_string(index=False))

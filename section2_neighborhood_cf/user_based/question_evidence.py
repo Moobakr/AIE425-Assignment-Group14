@@ -114,7 +114,7 @@ def main():
 
     # ------------------------------------------------------------------ Q2.4 / Q2.8
     neg = pd.read_csv(RESULTS / "cs2_negative_similarity.csv")
-    md += ["## Q2.4  discounting a negative similarity",
+    md += ["## Q2.4 / Q2.8  discounting a negative similarity",
            "DS = sim * min(|P|,beta)/beta with 0 < DF <= 1 never changes the sign: " +
            f"sign flips observed = {int(neg.sign_flips_after_discount.sum())}. For sim<0 it moves the NUMBER up toward 0 (e.g. -0.8 with |P|=4, beta=10 -> -0.32) "
            "while reducing |sim|.", "", neg.round(3).T.to_string(), ""]

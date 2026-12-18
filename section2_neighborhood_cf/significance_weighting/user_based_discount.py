@@ -3,9 +3,23 @@ AIE425 Intelligent Recommender Systems - Fall 2026/27 - Assignment 1
 Group 14 - Track C - Section 2 Part 1, Case study 2: The Discount Factor (user-based)
 Author: kareem osama (222101196)
 
-Discounted similarity :  DS(u,v) = sim(u,v) * min(|P|, beta) / beta,
+Discounted similarity (Lecture 8):  DS(u,v) = sim(u,v) * min(|P|, beta) / beta,
 |P| = number of co-rated movies.  Applied to raw cosine, MCS and Pearson.
 
+Tasks covered:
+  2    is beta in {5,10,20,40} meaningful for the observed overlaps?   -> cs2_overlap_distribution.csv
+  3-4  top-10 lists after discounting, % of neighbours replaced         -> cs2_neighbor_replacement*.csv
+  5-6  MAE / RMSE / coverage before and after discounting               -> cs2_beta_sweep.csv
+  7    best beta chosen on VALIDATION data (criterion below)            -> best_config.json
+  8    >= 2 examples that improve, >= 2 that get worse                  -> cs2_examples.md
+  9    negative / undefined similarities                                -> cs2_negative_similarity.csv
+Selection criterion: for each similarity measure, the beta in {5,10,20,40} with the lowest
+validation RMSE, computed on the validation pairs predicted under EVERY candidate setting
+(identical pairs for all betas, so no setting is rewarded for predicting fewer/easier pairs);
+ties -> lower MAE -> smaller beta.  k = 10 throughout (CS3 varies k afterwards).
+Supplementary (labelled): a 'hard' variant that drops neighbours with fewer than beta
+co-rated movies, used only to show how coverage can fall (Q2.5).
+Run:  python user_based_discount.py      (after cs1; independent of cs1 outputs)
 """
 import json
 import sys
@@ -76,6 +90,7 @@ def main():
 
     # ---- tasks 3-4: neighbour replacement ----------------------------------------
     rep = []
+    rankings = []
     for u in tids:
         r = S.t_row[u]
         for m in METHODS:
@@ -83,10 +98,15 @@ def main():
             before = set(b0[0].tolist())
             for beta in BETAS:
                 a1 = top_global(*S.weighted(m, r, beta), K)
+                for rank, (v, weight, count) in enumerate(zip(*a1), 1):
+                    rankings.append(dict(target_user=u, method=m, beta=beta, rank=rank,
+                                         neighbor=S.rm.user_ids[v], n_common=int(count),
+                                         similarity=S.sim(m, r)[0][v], weight=weight))
                 rep.append(dict(target_user=u, method=m, beta=beta,
                                 pct_replaced=100 * (K - len(before & set(a1[0].tolist()))) / K,
                                 mean_overlap_before=float(b0[2].mean()), mean_overlap_after=float(a1[2].mean()),
                                 mean_sim_before=float(b0[1].mean()), mean_discounted_sim_after=float(a1[1].mean())))
+    pd.DataFrame(rankings).to_csv(RESULTS / "cs2_discounted_top10.csv", index=False)
     rep = pd.DataFrame(rep)
     rep.to_csv(RESULTS / "cs2_neighbor_replacement_per_user.csv", index=False)
     rep_s = rep.groupby(["method", "beta"]).agg(
@@ -98,11 +118,18 @@ def main():
 
     # ---- tasks 5-6: beta sweep (k = 10) -------------------------------------------
     configs = [("discount", None)] + [("discount", b) for b in BETAS] + [("hard", b) for b in BETAS]
+    prediction_rows = []
     results = {}      # (setting name, method, mode, beta) -> raw predictions (k=10)
     for setting in (V, S):
         for m in METHODS:
             for mode, beta in configs:
-                results[(setting.name, m, mode, beta)] = run_config(setting, m, beta, mode, ks=[K])["raw"][K]
+                run = run_config(setting, m, beta, mode, ks=[K])
+                raw = run["raw"][K]
+                results[(setting.name, m, mode, beta)] = raw
+                prediction_rows.append(setting.ev[["user_id", "item_id", "rating"]].assign(
+                    setting=setting.name, method=m, mode=mode, beta=beta or "none", k=K,
+                    pred_raw=raw, pred_clipped=np.clip(raw, 1, 5), n_used=run["n_used"][K]))
+    pd.concat(prediction_rows).to_csv(RESULTS / "cs2_predictions.csv", index=False)
     rows = []
     for setting in (V, S):
         for m in METHODS:
@@ -253,7 +280,7 @@ def main():
         ax.plot(range(1, 5), sub.coverage_pct, marker="o", markersize=7, linewidth=2, color=COLORS[m],
                 label=METHOD_NAMES[m], markeredgecolor="white")
     ax.set_xticks(range(1, 5)); ax.set_xticklabels([str(b) for b in BETAS]); ax.legend(frameon=False, fontsize=8, loc="lower left")
-    style_axes(ax, "Supplementary 'hard' variant: coverage when neighbours need |P| >= β", "β", "test coverage (%)")
+    style_axes(ax, "Coverage with a hard overlap cutoff", "β", "test coverage (%)")
     fig.tight_layout(); fig.savefig(RESULTS / "cs2_fig_hard_variant_coverage.png", dpi=200); plt.close(fig)
     print("CS2 done ->", RESULTS)
 

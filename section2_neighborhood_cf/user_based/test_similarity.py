@@ -19,7 +19,7 @@ from similarity import RatingMatrix, similarity_to_all, discount
 ROOT = Path(__file__).resolve().parents[2]
 
 
-
+# ---------- slow, obviously-correct reference implementation ----------
 def brute(ru, rv, own_mean_u, own_mean_v, method):
     """ru, rv: dict item -> rating."""
     P = sorted(set(ru) & set(rv))
@@ -43,7 +43,12 @@ def test_lecture_example():
     rows = [(u, i + 1, r) for u, v in data.items() for i, r in enumerate(v) if r is not None]
     rm = RatingMatrix(pd.DataFrame(rows, columns=["user_id", "item_id", "rating"]))
     t = rm.u_index[3]
-   
+    # Lecture 6 slides: MCS = .894 .938 -1 -.817 ; PCC = .894 .916 -1 -.817 (users 1,2,4,5)
+    # Cosine (0.956 .981 .789 .645) and MCS match the slides.
+    # PCC for users 2 and 5: the slides (0.916, -0.817) centre the TARGET by its full
+    # mean (2), which contradicts the slides' own definition (mean of co-rated items
+    # only: target's mean over the 3 items shared with user 2 is 1.67, not 2).
+    # Strict definition by hand: user 2 -> 4.667/(2.944*1.633)=0.971 ; user 5 -> -2/(1.414*1.633)=-0.866.
     expected = {"cosine": {1: .956, 2: .981, 4: .789, 5: .645},
                 "mcs": {1: .894, 2: .938, 4: -1.0, 5: -.817},
                 "pcc": {1: .894, 2: .971, 4: -1.0, 5: -.866}}
@@ -53,10 +58,11 @@ def test_lecture_example():
         line = {u: round(float(sim[rm.u_index[u]]), 3) for u in [1, 2, 4, 5]}
         print(f"  {m:6s} {line}")
         for u, e in expected.get(m, {}).items():
-            if abs(line[u] - e) > 0.0015:
+            if not np.isfinite(line[u]) or abs(line[u] - e) > 0.0015:
                 ok = False; print(f"    MISMATCH user {u}: got {line[u]}, lecture {e}")
     # Lecture 8: DF with beta=3 and n=4 common -> 1 ; n=2 -> 0.667
     print("  discount(0.965, n=2, beta=3) =", round(float(discount(np.array([.965]), np.array([2]), 3)[0]), 3), "(lecture 0.643)")
+    ok = ok and np.isclose(discount(np.array([.965]), np.array([2]), 3)[0], .965*2/3)
     print("  Test A:", "PASS" if ok else "FAIL")
     return ok
 
@@ -92,4 +98,6 @@ if __name__ == "__main__":
     a = test_lecture_example()
     print("Test B - fast version vs brute force on real data")
     b = test_against_bruteforce()
-    print("ALL PASSED" if a and b else "SOMETHING FAILED")
+    if not (a and b):
+        raise SystemExit("SOMETHING FAILED")
+    print("ALL PASSED")
