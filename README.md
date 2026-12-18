@@ -30,20 +30,20 @@ Worked examples in the report and supporting analysis illustrate the calculation
 
 Open the [PDF](report/AIE425_Assignment%201_Group14_Report.pdf) or [Word report](report/AIE425_Assignment%201_Group14_Report.docx).
 The executive summary is on page 2. Pages 3–4 explain the protocol. The comparison, conclusions and references
-are on pages 29–30, followed by supporting calculations and tables on pages 31–35.
+are on pages 30–31, followed by supporting calculations and tables on pages 32–36.
 
 | Evidence | Report pages | Saved results |
 |---|---|---|
 | R1 · Dataset profile | 3–7 | [Distributions and user behavior](results/section1_part1/) |
-| R2 · Similarity counterexamples | 8–9 | [Co-ratings and overlap](results/section1_part2/) |
-| R3 · User-based CF | 10–12, 15 | [Rankings, predictions and k sweep](results/section2_part1/) |
-| R4 · Significance weighting | 13–14 | [Threshold sweep](results/section2_part1/cs2_beta_sweep.csv) |
-| R5 · Item-based CF | 16–18 | [Adjusted cosine and model comparison](results/section2_part2/) |
-| R6 · Clustering evaluation | 19–21 | [Scores, sizes and assignments](results/section3_part1/) |
-| R7 · Neighbor preservation | 22–24 | [Strict and relaxed search](results/section3_part2/) |
-| R8 · Efficiency | 25–27 | [Comparison counts, timing and storage](results/section3_part3/) |
-| R9 · Final comparison | 28–29 | [Six models](results/section3_part4/R9_final_comparison.csv) and [confidence record](results/section3_part4/public/confidence_record.csv) |
-| R10 · Recommendation | 28–30 | [Decision and limitations](results/section3_part4/REPORT_MATERIAL_section3_part4.md) |
+| R2 · Similarity counterexamples | 8–10 | [Co-ratings and overlap](results/section1_part2/) |
+| R3 · User-based CF | 11–13, 16 | [Rankings, predictions and k sweep](results/section2_part1/) |
+| R4 · Significance weighting | 14–15 | [Threshold sweep](results/section2_part1/cs2_beta_sweep.csv) |
+| R5 · Item-based CF | 17–19 | [Adjusted cosine and model comparison](results/section2_part2/) |
+| R6 · Clustering evaluation | 20–22 | [Scores, sizes and assignments](results/section3_part1/) |
+| R7 · Neighbor preservation | 23–26 | [Strict and relaxed search](results/section3_part2/) |
+| R8 · Efficiency | 26–28 | [Comparison counts, timing and storage](results/section3_part3/) |
+| R9 · Final comparison | 29–30 | [Six models](results/section3_part4/R9_final_comparison.csv) and [confidence record](results/section3_part4/public/confidence_record.csv) |
+| R10 · Recommendation | 29–31 | [Decision and limitations](results/section3_part4/REPORT_MATERIAL_section3_part4.md) |
 
 To check the saved run, install the dependencies, follow the [dataset instructions](dataset/README.md),
 then run the following from the repository root.

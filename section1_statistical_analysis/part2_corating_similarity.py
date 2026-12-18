@@ -346,6 +346,8 @@ def main():
     # T7: high agreement, low relative overlap
     t7, t7_count = pick_agreement_low_overlap(eligible)
     t7.to_csv(OUT / "T7_high_agreement_low_overlap.csv", index=False)
+    pd.DataFrame({"statistic": [f"pairs with n_common >= 5, MAD <= {AGREE_MAD}, Jaccard <= {LOW_JACCARD}"],
+                  "value": [t7_count]}).to_csv(OUT / "T7_count.csv", index=False)
 
     # Q1.6: counterexample - growing overlap, falling cosine
     u, v = int(t3.iloc[0].target_user), int(t3.iloc[0].neighbor)
